@@ -37,6 +37,27 @@ const db = getFirestore(app);
 
 let currentUser = null;
 
+// Jam & Kalender Real-Time (WIB)
+function updateRealtimeClock() {
+  const now = new Date();
+  const monthEl = document.getElementById("calMonth");
+  const dayEl = document.getElementById("calDay");
+  const dateEl = document.getElementById("clockDateText");
+  const timeEl = document.getElementById("clockTimeText");
+  if (!monthEl || !dayEl || !dateEl || !timeEl) return;
+
+  monthEl.textContent = new Intl.DateTimeFormat("id-ID", { month: "short", timeZone: "Asia/Jakarta" }).format(now).toUpperCase();
+  dayEl.textContent = new Intl.DateTimeFormat("id-ID", { day: "2-digit", timeZone: "Asia/Jakarta" }).format(now);
+  dateEl.textContent = new Intl.DateTimeFormat("id-ID", {
+    weekday: "short", day: "2-digit", month: "short", year: "numeric", timeZone: "Asia/Jakarta"
+  }).format(now);
+  timeEl.textContent = new Intl.DateTimeFormat("id-ID", {
+    hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false, timeZone: "Asia/Jakarta"
+  }).format(now).replace(/\./g, ":") + " WIB";
+}
+updateRealtimeClock();
+setInterval(updateRealtimeClock, 1000);
+
 // Efek cahaya mengikuti kursor
 document.addEventListener("pointermove", (e) => {
   document.documentElement.style.setProperty("--mx", `${e.clientX}px`);
@@ -137,7 +158,7 @@ function openConsultModal() {
   document.getElementById("namaAsli").focus();
 }
 function closeConsultModal() { modalKonsultasi.classList.add("hidden"); }
-["btnOpenConsultTop", "btnOpenConsultHero", "btnOpenConsultInline", "btnFloatingConsult"].forEach((id) => {
+["btnOpenConsultTop", "btnOpenConsultHero", "btnOpenConsultHeader", "btnFloatingConsult"].forEach((id) => {
   document.getElementById(id).addEventListener("click", openConsultModal);
 });
 document.getElementById("btnCloseConsult").addEventListener("click", closeConsultModal);
@@ -298,7 +319,7 @@ function renderFeed(items) {
 filterKategoriArsip.addEventListener("change", () => loadFeedKonsultasi(false));
 document.getElementById("btnRefreshArsip").addEventListener("click", () => loadFeedKonsultasi(true));
 
-// Agenda, Highlight Berita, Tempo/Kompas & Instagram
+// Agenda & Berita
 const listKoran = document.getElementById("listKoran");
 const highlightBerita = document.getElementById("highlightBerita");
 
@@ -326,7 +347,6 @@ function renderKoran(items) {
     listKoran.innerHTML = `<p class="muted">Belum ada agenda terbit.</p>`;
     return;
   }
-
   const top = items[0];
   const topLink = safeUrl(top.linkSumber || "");
   highlightBerita.classList.remove("hidden");
@@ -413,7 +433,6 @@ onAuthStateChanged(auth, async (user) => {
   await loadFeedKonsultasi(true);
 });
 
-// Tabs Admin
 document.querySelectorAll(".tab").forEach((btn) => {
   btn.addEventListener("click", () => {
     document.querySelectorAll(".tab").forEach((b) => b.classList.remove("active"));
@@ -505,7 +524,7 @@ async function loadAntrean() {
   }
 }
 
-// Publikasi Agenda, Instagram & Berita
+// Publikasi Agenda & Berita
 const formKoranAdmin = document.getElementById("formKoranAdmin");
 const statusFormKoran = document.getElementById("statusFormKoran");
 formKoranAdmin.addEventListener("submit", async (e) => {
