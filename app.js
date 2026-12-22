@@ -37,7 +37,6 @@ const auth = getAuth(app);
 const db = getFirestore(app);
 
 let currentUser = null;
-// Map antreanId -> noHpWa (hanya terisi saat admin login)
 let adminPhoneByAntreanId = new Map();
 
 // Hari besar Indonesia & internasional (MM-DD)
@@ -259,6 +258,7 @@ function openConsultModal() {
 }
 function closeConsultModal() { modalKonsultasi.classList.add("hidden"); }
 function closeLoginModal() { modalLogin.classList.add("hidden"); }
+function closeChatModal() { modalChatGemini.classList.add("hidden"); }
 
 document.getElementById("btnOpenConsultHero").addEventListener("click", openConsultModal);
 document.getElementById("btnCloseConsult").addEventListener("click", closeConsultModal);
@@ -270,12 +270,15 @@ modalKonsultasi.addEventListener("click", (e) => {
 modalLogin.addEventListener("click", (e) => {
   if (e.target === modalLogin) closeLoginModal();
 });
+modalChatGemini.addEventListener("click", (e) => {
+  if (e.target === modalChatGemini) closeChatModal();
+});
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") {
     closeConsultModal();
     closeLoginModal();
+    closeChatModal();
     holidayPopover.classList.add("hidden");
-    modalChatGemini.classList.add("hidden");
   }
 });
 
@@ -307,7 +310,7 @@ function updateStats(items) {
   document.getElementById("statMenunggu").textContent = String(items.length - terjawab);
 }
 
-// Kirim Pertanyaan (sesuai Firestore rules: noHpWa hanya di antrean_pertanyaan)
+// Kirim Pertanyaan
 const formPertanyaan = document.getElementById("formPertanyaan");
 const statusFormTanya = document.getElementById("statusFormTanya");
 formPertanyaan.addEventListener("submit", async (e) => {
@@ -696,7 +699,8 @@ const LEGAL_KEYWORDS = [
   "kontrak", "perjanjian", "wanprestasi", "tanah", "sertifikat", "waris", "utang",
   "piutang", "pengadilan", "jaksa", "datun", "somasi", "mediasi", "izin", "perizinan",
   "sk", "asn", "lelang", "pengadaan", "notaris", "akta", "pt", "cv", "perceraian",
-  "hak asuh", "penipuan", "penggelapan", "ite", "pasal", "uu", "undang-undang", "perda"
+  "hak asuh", "penipuan", "penggelapan", "ite", "pasal", "uu", "undang-undang", "perda",
+  "bantuan hukum", "advokat", "pengacara", "jpn"
 ];
 
 function isLegalTopic(text = "") {
@@ -719,13 +723,7 @@ document.getElementById("btnFloatingConsult").addEventListener("click", () => {
   modalChatGemini.classList.toggle("hidden");
   if (!modalChatGemini.classList.contains("hidden")) inputChatGemini.focus();
 });
-document.getElementById("btnCloseChatGemini").addEventListener("click", () => {
-  modalChatGemini.classList.add("hidden");
-});
-document.getElementById("btnOpenFormFromChat").addEventListener("click", () => {
-  modalChatGemini.classList.add("hidden");
-  openConsultModal();
-});
+document.getElementById("btnCloseChatGemini").addEventListener("click", closeChatModal);
 
 formChatGemini.addEventListener("submit", async (e) => {
   e.preventDefault();
@@ -736,7 +734,7 @@ formChatGemini.addEventListener("submit", async (e) => {
 
   if (!isLegalTopic(prompt) && chatHistory.length === 0) {
     appendWaMessage(
-      "Maaf, asisten ini khusus membahas perihal hukum (perdata, TUN, perjanjian, pertanahan, atau prosedur hukum). Untuk konsultasi resmi ke JPN, klik tombol 'Form Datun' di atas.",
+      "Maaf, asisten ini khusus membahas perihal hukum (perdata, TUN, perjanjian, pertanahan, bantuan hukum, atau prosedur hukum).",
       "bot"
     );
     return;
@@ -754,12 +752,16 @@ formChatGemini.addEventListener("submit", async (e) => {
         messages: chatHistory.slice(-8)
       })
     });
-    const data = await res.json();
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      appendWaMessage(data.reply || `Gagal memuat respons (HTTP ${res.status}).`, "bot");
+      return;
+    }
     const reply = data.reply || "Maaf, tidak ada respons dari Gemini.";
     chatHistory.push({ role: "model", text: reply });
     appendWaMessage(reply, "bot");
   } catch {
-    appendWaMessage("Terjadi gangguan koneksi ke layanan Gemini. Anda juga bisa memakai tombol 'Form Datun'.", "bot");
+    appendWaMessage("Terjadi gangguan koneksi ke layanan Gemini.", "bot");
   }
 });
 
