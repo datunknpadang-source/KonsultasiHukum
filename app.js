@@ -21,12 +21,13 @@ import {
 
 // TODO: GANTI DENGAN CONFIG FIREBASE ANDA
 const firebaseConfig = {
-  apiKey: "GANTI_API_KEY",
-  authDomain: "GANTI_PROJECT_ID.firebaseapp.com",
-  projectId: "GANTI_PROJECT_ID",
-  storageBucket: "GANTI_PROJECT_ID.appspot.com",
-  messagingSenderId: "GANTI_SENDER_ID",
-  appId: "GANTI_APP_ID"
+  apiKey: "AIzaSyD36lBFqXVEqNpdpgfEbukfrA-90qodBBk",
+  authDomain: "konsultasi-online-datun.firebaseapp.com",
+  projectId: "konsultasi-online-datun",
+  storageBucket: "konsultasi-online-datun.firebasestorage.app",
+  messagingSenderId: "254505796859",
+  appId: "1:254505796859:web:689359196def34fcfc5c5e"
+
 };
 
 const app = initializeApp(firebaseConfig);
