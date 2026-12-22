@@ -329,11 +329,48 @@
     </main>
   </div>
 
-  <!-- Tombol Floating PopUp Konsultasi -->
-  <button id="btnFloatingConsult" class="fab-consult" type="button" aria-label="Ajukan Pertanyaan">
+  <!-- Tombol Floating Chat Hukum (Gemini) -->
+  <button id="btnFloatingConsult" class="fab-consult" type="button" aria-label="Tanya Hukum dengan Gemini">
     <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
     <span>Tanya Hukum</span>
   </button>
+
+  <!-- PopUp Chat Bergaya WhatsApp dengan Gemini (Khusus Hukum) -->
+  <div id="modalChatGemini" class="wa-chat-modal hidden" role="dialog" aria-modal="true" aria-labelledby="waChatTitle">
+    <div class="wa-chat-window">
+      <div class="wa-chat-head">
+        <div class="wa-chat-peer">
+          <span class="wa-chat-avatar" aria-hidden="true">⚖️</span>
+          <div>
+            <div id="waChatTitle" class="wa-chat-name">Asisten Hukum Gemini</div>
+            <div class="wa-chat-status">Khusus konsultasi hukum • Online</div>
+          </div>
+        </div>
+        <div class="wa-chat-head-actions">
+          <button id="btnOpenFormFromChat" class="wa-form-btn" type="button">Form Datun</button>
+          <button id="btnCloseChatGemini" class="wa-close-btn" type="button" aria-label="Tutup chat">&times;</button>
+        </div>
+      </div>
+
+      <div id="waChatMessages" class="wa-chat-messages" aria-live="polite">
+        <div class="wa-msg wa-msg-bot">
+          <p>Halo! Silakan ajukan pertanyaan seputar <strong>hukum</strong> (perdata, TUN, perjanjian, pertanahan, atau prosedur umum).</p>
+          <span class="wa-msg-time">Gemini Hukum</span>
+        </div>
+      </div>
+
+      <form id="formChatGemini" class="wa-chat-input-bar">
+        <input
+          id="inputChatGemini"
+          type="text"
+          autocomplete="off"
+          placeholder="Ketik pertanyaan hukum..."
+          aria-label="Ketik pertanyaan hukum"
+        />
+        <button type="submit" class="wa-send-btn" aria-label="Kirim pesan">➤</button>
+      </form>
+    </div>
+  </div>
 
   <footer class="footer">
     <div class="container footer-inner">
