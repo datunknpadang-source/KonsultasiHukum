@@ -30,7 +30,6 @@
       </a>
 
       <nav class="top-actions" aria-label="Aksi portal">
-        <button id="btnOpenConsultTop" class="btn-ghost-top" type="button">Ajukan Pertanyaan</button>
         <a href="#agenda-section" class="top-link">Agenda &amp; Berita</a>
         <button id="btnAuthAction" class="btn-auth" type="button">
           <span id="authIconWrap" aria-hidden="true">
@@ -76,32 +75,43 @@
         </p>
       </div>
 
-      <!-- Kontak & Lokasi Kantor + Maps -->
+      <!-- Lokasi & Layanan Datun -->
       <div class="side-card side-location">
         <div class="side-kicker">Lokasi &amp; Layanan Datun</div>
         <p class="loc-address">
           Jl. Gajah Mada No. 22 (area Gunung Pangilun / Kampung Olo, Kec. Nanggalo), Kota Padang, Sumatera Barat
         </p>
-        <div class="loc-phone-row">
-          <span class="loc-label">HP Layanan Datun</span>
-          <a href="tel:08976533521" class="loc-phone">0897 6533 521</a>
+
+        <div class="loc-wa-box">
+          <div class="loc-wa-top">
+            <span class="wa-badge" aria-hidden="true">
+              <svg class="wa-ico" viewBox="0 0 24 24">
+                <path d="M20.52 3.48A11.82 11.82 0 0 0 12.04 0C5.45 0 .1 5.35.1 11.94c0 2.1.55 4.15 1.6 5.96L0 24l6.28-1.65a11.9 11.9 0 0 0 5.76 1.47h.01c6.59 0 11.94-5.35 11.94-11.94 0-3.19-1.24-6.19-3.47-8.4zm-8.48 18.32h-.01a9.9 9.9 0 0 1-5.05-1.38l-.36-.21-3.73.98 1-3.64-.24-.37a9.87 9.87 0 0 1-1.52-5.24c0-5.46 4.44-9.9 9.91-9.9 2.65 0 5.13 1.03 7 2.9a9.84 9.84 0 0 1 2.9 7c0 5.46-4.44 9.9-9.9 9.9zm5.43-7.42c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.95 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.61-.92-2.2-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.05 1.02-1.05 2.5s1.07 2.9 1.22 3.1c.15.2 2.1 3.21 5.1 4.5.71.31 1.27.49 1.7.63.72.23 1.37.2 1.89.12.58-.09 1.76-.72 2.01-1.41.25-.7.25-1.3.17-1.42-.07-.12-.27-.2-.57-.35z"/>
+              </svg>
+            </span>
+            <a href="https://wa.me/628976533521" target="_blank" rel="noopener noreferrer" class="loc-phone">
+              0897 6533 521
+            </a>
+          </div>
+          <a href="https://wa.me/628976533521" target="_blank" rel="noopener noreferrer" class="loc-wa-sub">
+            Buka link WhatsApp layanan Datun
+          </a>
         </div>
-        <div class="map-embed-wrap">
+
+        <a
+          href="https://share.google/llz8nGfatWr540GoD"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="map-embed-wrap map-clickable"
+          title="Klik peta untuk membuka Google Maps"
+        >
           <iframe
             title="Lokasi Kantor Kejaksaan Negeri Padang"
             src="https://www.google.com/maps?q=Jl.+Gajah+Mada+No.+22,+Gunung+Pangilun,+Nanggalo,+Kota+Padang,+Sumatera+Barat&output=embed"
             loading="lazy"
             referrerpolicy="no-referrer-when-downgrade"
           ></iframe>
-        </div>
-        <div class="loc-actions">
-          <a href="https://share.google/llz8nGfatWr540GoD" target="_blank" rel="noopener noreferrer" class="loc-link">
-            Buka Google Maps →
-          </a>
-          <a href="https://wa.me/628976533521" target="_blank" rel="noopener noreferrer" class="loc-link">
-            WhatsApp
-          </a>
-        </div>
+        </a>
       </div>
     </aside>
 
@@ -117,28 +127,53 @@
               Sampaikan persoalan hukum Anda lewat pop-up konsultasi, lalu pantau status jawabannya secara langsung.
             </p>
             <div class="banner-actions">
-              <button id="btnOpenConsultHero" class="btn-primary" type="button">
+              <button id="btnOpenConsultHero" class="btn-primary btn-hero-match" type="button">
                 <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
                 Ajukan Pertanyaan
               </button>
 
-              <!-- Widget Tanggal & Jam Real-Time (menggantikan Lihat Tanya Jawab) -->
-              <div class="clock-widget" aria-label="Tanggal dan jam real-time WIB">
-                <div class="clock-cal" aria-hidden="true">
-                  <span id="calMonth" class="cal-month">DES</span>
-                  <span id="calDay" class="cal-day">22</span>
+              <!-- Widget Tanggal & Jam Real-Time + PopUp/Tooltip Hari Besar -->
+              <div class="clock-host">
+                <div
+                  id="clockWidget"
+                  class="clock-widget"
+                  tabindex="0"
+                  role="button"
+                  aria-haspopup="true"
+                  aria-expanded="false"
+                  aria-controls="holidayPopover"
+                >
+                  <div class="clock-cal" aria-hidden="true">
+                    <span id="calMonth" class="cal-month">DES</span>
+                    <span id="calDay" class="cal-day">22</span>
+                  </div>
+                  <div class="clock-meta">
+                    <span id="clockDateText" class="clock-date">Sel, 22 Des 2026</span>
+                    <span class="clock-time-row">
+                      <svg class="alarm-ico" viewBox="0 0 24 24" aria-hidden="true">
+                        <circle cx="12" cy="13" r="8"/>
+                        <path d="M12 9v4l2.5 1.5"/>
+                        <path d="M5 3L2 6"/>
+                        <path d="M22 6l-3-3"/>
+                      </svg>
+                      <span id="clockTimeText" class="clock-time">20:49:01 WIB</span>
+                    </span>
+                  </div>
                 </div>
-                <div class="clock-meta">
-                  <span id="clockDateText" class="clock-date">Sel, 22 Des 2026</span>
-                  <span class="clock-time-row">
-                    <svg class="alarm-ico" viewBox="0 0 24 24" aria-hidden="true">
-                      <circle cx="12" cy="13" r="8"/>
-                      <path d="M12 9v4l2.5 1.5"/>
-                      <path d="M5 3L2 6"/>
-                      <path d="M22 6l-3-3"/>
-                    </svg>
-                    <span id="clockTimeText" class="clock-time">20:28:00 WIB</span>
-                  </span>
+
+                <div id="holidayPopover" class="holiday-popover hidden" role="tooltip">
+                  <div class="holiday-stage" aria-hidden="true">
+                    <span class="fx-particle p1"></span>
+                    <span class="fx-particle p2"></span>
+                    <span class="fx-particle p3"></span>
+                    <span id="holidayEmblem" class="holiday-emblem">✨</span>
+                  </div>
+                  <div class="holiday-body">
+                    <span id="holidayTag" class="holiday-tag">Hari Ini</span>
+                    <strong id="holidayTitle" class="holiday-title">Memuat hari besar...</strong>
+                    <p id="holidayDesc" class="holiday-desc"></p>
+                    <div id="holidayUpcoming" class="holiday-upcoming"></div>
+                  </div>
                 </div>
               </div>
             </div>
@@ -182,20 +217,15 @@
             <h2>Tanya Jawab</h2>
             <span class="card-sub">Pertanyaan baru langsung tampil dengan ikon belum dijawab; terjawab memakai centang verified</span>
           </div>
-          <button id="btnOpenConsultHeader" class="btn-primary" type="button">
-            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
-            Ajukan Pertanyaan
-          </button>
-        </div>
-
-        <div class="filter-bar mb-16">
-          <select id="filterKategoriArsip" aria-label="Filter kategori">
-            <option value="semua">Semua</option>
-            <option value="perdata">Perdata</option>
-            <option value="tun">TUN</option>
-            <option value="umum_pidana">Umum &amp; Pidana</option>
-          </select>
-          <button id="btnRefreshArsip" class="btn-ghost" type="button">Muat Ulang</button>
+          <div class="toolbar">
+            <select id="filterKategoriArsip" aria-label="Filter kategori">
+              <option value="semua">Semua</option>
+              <option value="perdata">Perdata</option>
+              <option value="tun">TUN</option>
+              <option value="umum_pidana">Umum &amp; Pidana</option>
+            </select>
+            <button id="btnRefreshArsip" class="btn-ghost" type="button">Muat Ulang</button>
+          </div>
         </div>
 
         <div id="listFeedKonsultasi" class="stack">
@@ -315,7 +345,7 @@
   <footer class="footer">
     <div class="container footer-inner">
       <span>Konsultasi Hukum Online Datun KN Padang • Jl. Gajah Mada No. 22, Kota Padang</span>
-      <span>HP Layanan Datun: 0897 6533 521</span>
+      <span>WhatsApp Layanan Datun: 0897 6533 521</span>
     </div>
   </footer>
 
