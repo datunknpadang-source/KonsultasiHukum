@@ -104,6 +104,14 @@ function badgeStatus(isAnswered) {
   `;
 }
 
+function updateStats(items) {
+  const terjawab = items.filter((i) => i.status === "terjawab" && Boolean(i.jawaban)).length;
+  const menunggu = items.length - terjawab;
+  document.getElementById("statTotal").textContent = String(items.length);
+  document.getElementById("statTerjawab").textContent = String(terjawab);
+  document.getElementById("statMenunggu").textContent = String(menunggu);
+}
+
 const kategoriEl = document.getElementById("kategoriUtama");
 const subKategoriEl = document.getElementById("subKategori");
 function syncSubkategori() {
@@ -171,7 +179,7 @@ formPertanyaan.addEventListener("submit", async (e) => {
     formPertanyaan.reset();
     syncSubkategori();
     showToast(statusFormTanya, "Pertanyaan terkirim.");
-    sessionStorage.removeItem("feed_v10_semua");
+    sessionStorage.removeItem("feed_asn_semua");
     await loadFeedKonsultasi(true);
     if (currentUser) await loadAntrean();
   } catch (err) {
@@ -187,10 +195,13 @@ const filterKategoriArsip = document.getElementById("filterKategoriArsip");
 
 async function loadFeedKonsultasi(force = false) {
   const kat = filterKategoriArsip.value;
-  const cacheKey = `feed_v10_${kat}`;
+  const cacheKey = `feed_asn_${kat}`;
   if (!force) {
     const cached = getCache(cacheKey);
-    if (cached) return renderFeed(cached);
+    if (cached) {
+      updateStats(cached);
+      return renderFeed(cached);
+    }
   }
   listFeed.innerHTML = `<p class="muted">Memuat konsultasi...</p>`;
   try {
@@ -200,6 +211,7 @@ async function loadFeedKonsultasi(force = false) {
     const snap = await getDocs(qPub);
     const items = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
     setCache(cacheKey, items);
+    updateStats(items);
     renderFeed(items);
   } catch {
     listFeed.innerHTML = `<p class="muted">Belum ada konsultasi yang tersedia.</p>`;
@@ -253,7 +265,7 @@ function renderFeed(items) {
       if (btn.dataset.antrean) {
         try { await deleteDoc(doc(db, "antrean_pertanyaan", btn.dataset.antrean)); } catch {}
       }
-      sessionStorage.removeItem("feed_v10_semua");
+      sessionStorage.removeItem("feed_asn_semua");
       await loadFeedKonsultasi(true);
       if (currentUser) await loadAntrean();
     });
@@ -265,7 +277,7 @@ document.getElementById("btnRefreshArsip").addEventListener("click", () => loadF
 
 const listKoran = document.getElementById("listKoran");
 async function loadKoran(force = false) {
-  const cacheKey = "koran_v10_6";
+  const cacheKey = "koran_asn_6";
   if (!force) {
     const cached = getCache(cacheKey);
     if (cached) return renderKoran(cached);
@@ -302,6 +314,7 @@ document.getElementById("btnRefreshKoran").addEventListener("click", () => loadK
 
 const modalLogin = document.getElementById("modalLogin");
 const panelAdmin = document.getElementById("panelAdmin");
+const sideAdminLink = document.getElementById("sideAdminLink");
 const btnAuthAction = document.getElementById("btnAuthAction");
 const authBtnLabel = document.getElementById("authBtnLabel");
 const authIconWrap = document.getElementById("authIconWrap");
@@ -334,6 +347,7 @@ onAuthStateChanged(auth, async (user) => {
     authIconWrap.innerHTML = ICON_LOGOUT;
     btnAuthAction.classList.add("is-logout");
     panelAdmin.classList.remove("hidden");
+    sideAdminLink.classList.remove("hidden");
     document.getElementById("adminInfoText").textContent = user.email;
     await loadAntrean();
   } else {
@@ -341,6 +355,7 @@ onAuthStateChanged(auth, async (user) => {
     authIconWrap.innerHTML = ICON_LOGIN;
     btnAuthAction.classList.remove("is-logout");
     panelAdmin.classList.add("hidden");
+    sideAdminLink.classList.add("hidden");
   }
   await loadFeedKonsultasi(true);
 });
@@ -416,7 +431,7 @@ async function loadAntrean() {
         }
 
         await deleteDoc(doc(db, "antrean_pertanyaan", id));
-        sessionStorage.removeItem("feed_v10_semua");
+        sessionStorage.removeItem("feed_asn_semua");
         await loadAntrean();
         await loadFeedKonsultasi(true);
       });
@@ -426,7 +441,7 @@ async function loadAntrean() {
         const pubSnap = await getDocs(query(collection(db, "pertanyaan_publik"), where("antreanId", "==", id), limit(1)));
         for (const p of pubSnap.docs) await deleteDoc(doc(db, "pertanyaan_publik", p.id));
         await deleteDoc(doc(db, "antrean_pertanyaan", id));
-        sessionStorage.removeItem("feed_v10_semua");
+        sessionStorage.removeItem("feed_asn_semua");
         await loadAntrean();
         await loadFeedKonsultasi(true);
       });
@@ -456,7 +471,7 @@ formKoranAdmin.addEventListener("submit", async (e) => {
     });
     formKoranAdmin.reset();
     document.getElementById("koranLokasi").value = "Kota Padang";
-    sessionStorage.removeItem("koran_v10_6");
+    sessionStorage.removeItem("koran_asn_6");
     showToast(statusFormKoran, "Agenda tersimpan.");
     loadKoran(true);
   } catch (err) {
