@@ -391,6 +391,7 @@ button:hover, .btn-primary:hover, .btn-ghost:hover { transform: translateY(-1.5p
   box-shadow: 0 4px 12px rgba(20, 38, 74, 0.06);
   word-wrap: break-word;
 }
+.wa-msg p { white-space: pre-line; }
 .wa-msg-bot {
   align-self: flex-start;
   background: var(--surface);
