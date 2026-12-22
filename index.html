@@ -6,7 +6,7 @@
   <title>Konsultasi Hukum Online Datun KN Padang</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -27,7 +27,7 @@
       </a>
 
       <nav class="nav" aria-label="Navigasi utama">
-        <a href="#ruang-konsultasi">Konsultasi</a>
+        <a href="#ruang-konsultasi">Tanya Jawab</a>
         <a href="#agenda">Agenda</a>
         <button id="btnAuthAction" class="btn-header" type="button">
           <span id="authIconWrap" aria-hidden="true">
@@ -40,78 +40,44 @@
   </header>
 
   <main id="top" class="container">
-    <!-- Hero -->
+    <!-- Hero Cerah & Ringkas -->
     <section class="hero">
       <div class="hero-grid">
         <div class="hero-copy">
-          <span class="badge-accent">Bidang Perdata &amp; Tata Usaha Negara</span>
+          <span class="badge-maroon">Datun KN Padang • Ngobrol Hukum</span>
           <h1>Konsultasi Hukum Online Datun KN Padang</h1>
           <p class="hero-lead">
-            Punya sengketa lahan, kontrak kerja, atau persoalan hak keperdataan? Sampaikan duduk perkaranya dan ikuti perkembangan tanya jawabnya di sini.
+            Bingung soal tanah, kontrak, utang-piutang, atau urusan instansi? Tulis saja di sini—santai, jelas, dan bisa dipantau status jawabannya.
           </p>
           <div class="hero-actions">
-            <a href="#ruang-konsultasi" class="btn-primary">Mulai Konsultasi Sekarang</a>
-            <a href="#agenda" class="btn-outline">Agenda &amp; Liputan</a>
+            <a href="#ruang-konsultasi" class="btn-primary">Tanya Sekarang</a>
+            <a href="#agenda" class="btn-soft">Lihat Agenda</a>
           </div>
         </div>
 
         <div class="hero-art" aria-hidden="true">
-          <svg class="vec-scene" viewBox="0 0 360 300" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-              <radialGradient id="glowWarm" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(185 150) rotate(90) scale(135)">
-                <stop offset="0%" stop-color="#C99A44" stop-opacity="0.22" />
-                <stop offset="65%" stop-color="#2B303A" stop-opacity="0.06" />
-                <stop offset="100%" stop-color="#F6F5F2" stop-opacity="0" />
-              </radialGradient>
-            </defs>
-            <circle cx="185" cy="150" r="132" fill="url(#glowWarm)" class="vec-pulse" />
+          <svg class="vec-scene" viewBox="0 0 340 260" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="170" cy="130" r="110" fill="#F8E7EA" class="vec-pulse" />
             <g class="vec-float-slow">
-              <rect x="44" y="68" width="108" height="142" rx="14" fill="#FCFBF9" stroke="#2B303A" stroke-opacity="0.18" stroke-width="1.5" />
-              <rect x="62" y="92" width="52" height="7" rx="3.5" fill="#C99A44" />
-              <line x1="62" y1="115" x2="132" y2="115" stroke="#2B303A" stroke-opacity="0.22" stroke-width="4" stroke-linecap="round" />
-              <line x1="62" y1="133" x2="124" y2="133" stroke="#2B303A" stroke-opacity="0.16" stroke-width="4" stroke-linecap="round" />
-              <line x1="62" y1="151" x2="112" y2="151" stroke="#2B303A" stroke-opacity="0.16" stroke-width="4" stroke-linecap="round" />
-              <circle cx="122" cy="182" r="12" fill="#1D6FD8" fill-opacity="0.14" />
-              <path d="M117 182l3.5 3.5L128 178" stroke="#1D6FD8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+              <rect x="44" y="64" width="104" height="130" rx="18" fill="#FFFFFF" stroke="#7A2438" stroke-opacity="0.22" stroke-width="1.5" />
+              <rect x="62" y="88" width="48" height="7" rx="3.5" fill="#D4A34A" />
+              <line x1="62" y1="110" x2="128" y2="110" stroke="#7A2438" stroke-opacity="0.22" stroke-width="4" stroke-linecap="round" />
+              <line x1="62" y1="128" x2="118" y2="128" stroke="#7A2438" stroke-opacity="0.16" stroke-width="4" stroke-linecap="round" />
+              <circle cx="122" cy="164" r="12" fill="#1D70E8" fill-opacity="0.14" />
+              <path d="M117 164l3.5 3.5L128 159" stroke="#1D70E8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
             </g>
             <g class="vec-float">
-              <path d="M236 62l12 22h-24l12-22z" fill="#C99A44" />
-              <path d="M236 86v136" stroke="#2B303A" stroke-width="6" stroke-linecap="round" />
-              <rect x="196" y="218" width="80" height="10" rx="5" fill="#23272F" />
-              <rect x="184" y="230" width="104" height="8" rx="4" fill="#C99A44" />
-              <path d="M166 116h140" stroke="#C99A44" stroke-width="5" stroke-linecap="round" />
-              <circle cx="236" cy="116" r="10" fill="#23272F" />
-              <circle cx="236" cy="116" r="4" fill="#F4E5C2" />
-              <path d="M178 116l-20 46h40l-20-46z" fill="#FCFBF9" stroke="#2B303A" stroke-width="2.6" />
-              <path d="M154 166c9 12 39 12 48 0" stroke="#2B303A" stroke-width="3.5" stroke-linecap="round" />
-              <path d="M294 116l-20 46h40l-20-46z" fill="#FCFBF9" stroke="#2B303A" stroke-width="2.6" />
-              <path d="M270 166c9 12 39 12 48 0" stroke="#2B303A" stroke-width="3.5" stroke-linecap="round" />
+              <path d="M236 56l11 20h-22l11-20z" fill="#D4A34A" />
+              <path d="M236 78v118" stroke="#7A2438" stroke-width="5.5" stroke-linecap="round" />
+              <rect x="198" y="192" width="76" height="9" rx="4.5" fill="#7A2438" />
+              <path d="M172 106h128" stroke="#D4A34A" stroke-width="4.5" stroke-linecap="round" />
+              <circle cx="236" cy="106" r="9" fill="#7A2438" />
+              <path d="M184 106l-18 40h36l-18-40z" fill="#FFF8F9" stroke="#7A2438" stroke-width="2.4" />
+              <path d="M162 150c8 10 34 10 42 0" stroke="#7A2438" stroke-width="3.2" stroke-linecap="round" />
+              <path d="M288 106l-18 40h36l-18-40z" fill="#FFF8F9" stroke="#7A2438" stroke-width="2.4" />
+              <path d="M266 150c8 10 34 10 42 0" stroke="#7A2438" stroke-width="3.2" stroke-linecap="round" />
             </g>
           </svg>
-        </div>
-      </div>
-
-      <div class="pillars">
-        <div class="pillar">
-          <span class="pillar-ico">01</span>
-          <div>
-            <strong>Perdata</strong>
-            <p>Sengketa tanah, wanprestasi kontrak, utang-piutang, dan waris.</p>
-          </div>
-        </div>
-        <div class="pillar">
-          <span class="pillar-ico">02</span>
-          <div>
-            <strong>Tata Usaha Negara</strong>
-            <p>Keputusan pejabat, perizinan publik, dan kepegawaian.</p>
-          </div>
-        </div>
-        <div class="pillar">
-          <span class="pillar-ico">03</span>
-          <div>
-            <strong>Umum &amp; Pidana</strong>
-            <p>Pengarahan awal prosedur pelaporan dan rujukan instansi.</p>
-          </div>
         </div>
       </div>
     </section>
@@ -123,7 +89,7 @@
         <div class="col-form">
           <div class="section-head">
             <div>
-              <p class="eyebrow">Ruang Konsultasi</p>
+              <p class="eyebrow">Mulai di Sini</p>
               <h2>Ada Persoalan Hukum yang Ingin Anda Tanyakan?</h2>
             </div>
           </div>
@@ -131,7 +97,7 @@
           <form id="formPertanyaan" class="card form-grid" novalidate>
             <div class="field">
               <label for="namaAsli">Nama</label>
-              <input type="text" id="namaAsli" required minlength="2" maxlength="80" placeholder="Nama lengkap atau panggilan" />
+              <input type="text" id="namaAsli" required minlength="2" maxlength="80" placeholder="Nama atau panggilan" />
             </div>
 
             <div class="field">
@@ -140,7 +106,7 @@
             </div>
 
             <div class="field">
-              <label for="kategoriUtama">Kategori</label>
+              <label for="kategoriUtama">Topik</label>
               <select id="kategoriUtama" required>
                 <option value="perdata" selected>Perdata</option>
                 <option value="tun">Tata Usaha Negara</option>
@@ -149,13 +115,13 @@
             </div>
 
             <div class="field">
-              <label for="subKategori">Subkategori</label>
+              <label for="subKategori">Rincian Topik</label>
               <select id="subKategori" required></select>
             </div>
 
             <div class="field full">
-              <label for="pertanyaan">Uraian Pertanyaan</label>
-              <textarea id="pertanyaan" rows="5" required minlength="10" maxlength="2000" placeholder="Ceritakan kronologi singkat dan inti pertanyaan Anda..."></textarea>
+              <label for="pertanyaan">Pertanyaan kamu</label>
+              <textarea id="pertanyaan" rows="4" required minlength="10" maxlength="2000" placeholder="Ceritakan singkat duduk perkaranya..."></textarea>
             </div>
 
             <input type="text" id="websiteTrap" class="hp-field" tabindex="-1" autocomplete="off" aria-hidden="true" />
@@ -170,32 +136,32 @@
           <div id="statusFormTanya" class="toast hidden" role="status"></div>
         </div>
 
-        <!-- Kolom 2: Tanya Jawab Terverifikasi + Pertanyaan Belum Dijawab -->
+        <!-- Kolom 2: Tanya Jawab Terverifikasi + Belum Dijawab -->
         <div class="col-feed">
           <div class="section-head">
             <div>
-              <p class="eyebrow">Pantauan Publik</p>
+              <p class="eyebrow">Pantauan Langsung</p>
               <h2>Tanya Jawab Terverifikasi</h2>
             </div>
             <div class="toolbar">
-              <select id="filterKategoriArsip" aria-label="Filter kategori">
-                <option value="semua">Semua Bidang</option>
+              <select id="filterKategoriArsip" aria-label="Filter topik">
+                <option value="semua">Semua</option>
                 <option value="perdata">Perdata</option>
                 <option value="tun">TUN</option>
                 <option value="umum_pidana">Umum &amp; Pidana</option>
               </select>
-              <button id="btnRefreshArsip" class="btn-outline" type="button">Muat Ulang</button>
+              <button id="btnRefreshArsip" class="btn-soft" type="button">Segarkan</button>
             </div>
           </div>
 
           <div id="listFeedKonsultasi" class="stack">
-            <p class="muted">Memuat daftar konsultasi...</p>
+            <p class="muted">Memuat pertanyaan...</p>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Panel Admin (Moderasi & Hapus) -->
+    <!-- Panel Admin -->
     <section id="panelAdmin" class="section hidden">
       <div class="card admin-box">
         <div class="section-head">
@@ -215,7 +181,7 @@
 
         <div id="tabAntrean" class="tab-panel">
           <div class="toolbar mb-16">
-            <button id="btnMuatAntrean" class="btn-outline" type="button">Cek Antrean</button>
+            <button id="btnMuatAntrean" class="btn-soft" type="button">Cek Antrean</button>
           </div>
           <div id="listAntrean" class="stack">
             <p class="muted">Klik "Cek Antrean" untuk memuat pertanyaan masuk.</p>
@@ -271,14 +237,14 @@
       </div>
     </section>
 
-    <!-- Agenda & Liputan -->
+    <!-- Agenda -->
     <section id="agenda" class="section">
       <div class="section-head">
         <div>
-          <p class="eyebrow">Jejak Kegiatan</p>
-          <h2>Agenda &amp; Liputan Datun</h2>
+          <p class="eyebrow">Kegiatan Terbaru</p>
+          <h2>Agenda &amp; Liputan</h2>
         </div>
-        <button id="btnRefreshKoran" class="btn-outline" type="button">Muat Ulang</button>
+        <button id="btnRefreshKoran" class="btn-soft" type="button">Segarkan</button>
       </div>
       <div id="listKoran" class="grid-news">
         <p class="muted">Memuat agenda...</p>
@@ -296,7 +262,7 @@
     </div>
   </footer>
 
-  <!-- Modal Login Admin -->
+  <!-- Modal Login -->
   <div id="modalLogin" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
     <div class="modal-card">
       <div class="modal-head">
