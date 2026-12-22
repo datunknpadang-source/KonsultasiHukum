@@ -734,7 +734,7 @@ formChatGemini.addEventListener("submit", async (e) => {
 
   if (!isLegalTopic(prompt) && chatHistory.length === 0) {
     appendWaMessage(
-      "Maaf, asisten ini khusus membahas perihal hukum (perdata, TUN, perjanjian, pertanahan, bantuan hukum, atau prosedur hukum).",
+      "Asisten ini khusus membahas perihal hukum (perdata, TUN, perjanjian, pertanahan, bantuan hukum, atau prosedur hukum).",
       "bot"
     );
     return;
@@ -748,7 +748,7 @@ formChatGemini.addEventListener("submit", async (e) => {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         systemInstruction:
-          "Anda adalah asisten informasi hukum untuk layanan Datun. Jawab hanya pertanyaan terkait hukum dalam bahasa Indonesia yang ringkas, jelas, dan sertakan catatan bahwa ini bukan nasihat hukum mengikat.",
+          "Anda adalah asisten informasi hukum untuk layanan Datun. Jawab hanya pertanyaan terkait hukum dalam bahasa Indonesia dengan gaya informatif, terstruktur, dan minimal 2 paragraf yang jelas. Langsung ke inti jawaban tanpa menambahkan catatan kaki, disclaimer, atau kalimat penutup tentang bukan nasihat hukum.",
         messages: chatHistory.slice(-8)
       })
     });
@@ -757,7 +757,8 @@ formChatGemini.addEventListener("submit", async (e) => {
       appendWaMessage(data.reply || `Gagal memuat respons (HTTP ${res.status}).`, "bot");
       return;
     }
-    const reply = data.reply || "Maaf, tidak ada respons dari Gemini.";
+    const rawReply = data.reply || "Tidak ada respons dari Gemini.";
+    const reply = rawReply.replace(/\*?Catatan:.*$/is, "").trim();
     chatHistory.push({ role: "model", text: reply });
     appendWaMessage(reply, "bot");
   } catch {
