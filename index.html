@@ -25,7 +25,6 @@
           <span class="brand-name">Konsultasi Hukum Online Datun KN Padang</span>
         </span>
       </a>
-
       <nav class="nav">
         <a href="#form-section">Konsultasi</a>
         <a href="#arsip-section">Arsip</a>
@@ -36,12 +35,11 @@
   </header>
 
   <main class="container">
-    <!-- Hero Minimalis -->
     <section class="hero">
       <p class="kicker">Bidang Perdata dan Tata Usaha Negara</p>
       <h1>Konsultasi Hukum Online Datun KN Padang</h1>
       <p class="lead">
-        Layanan konsultasi awal untuk masyarakat Kota Padang. Berfokus pada bidang Perdata, serta terbuka untuk pertanyaan Tata Usaha Negara dan Umum/Pidana.
+        Layanan konsultasi awal bagi masyarakat Kota Padang. Fokus utama pada bidang Perdata, serta terbuka untuk pertanyaan Tata Usaha Negara dan Umum/Pidana.
       </p>
       <div class="hero-actions">
         <a href="#form-section" class="btn-primary">Ajukan Pertanyaan</a>
@@ -49,23 +47,19 @@
       </div>
     </section>
 
-    <!-- Form Konsultasi -->
     <section id="form-section" class="section">
       <div class="section-head">
         <h2>Ajukan Pertanyaan</h2>
       </div>
-
       <form id="formPertanyaan" class="card form-grid" novalidate>
         <div class="field">
           <label for="namaAsli">Nama</label>
           <input type="text" id="namaAsli" required minlength="2" maxlength="80" placeholder="Nama lengkap atau panggilan" />
         </div>
-
         <div class="field">
           <label for="noHpWa">Nomor HP / WhatsApp</label>
           <input type="tel" id="noHpWa" maxlength="20" placeholder="08xxxxxxxxxx" />
         </div>
-
         <div class="field">
           <label for="kategoriUtama">Kategori</label>
           <select id="kategoriUtama" required>
@@ -74,19 +68,15 @@
             <option value="umum_pidana">Umum &amp; Pidana</option>
           </select>
         </div>
-
         <div class="field">
           <label for="subKategori">Subkategori</label>
           <select id="subKategori" required></select>
         </div>
-
         <div class="field full">
           <label for="pertanyaan">Pertanyaan</label>
           <textarea id="pertanyaan" rows="4" required minlength="10" maxlength="2000" placeholder="Tuliskan pertanyaan Anda secara ringkas."></textarea>
         </div>
-
         <input type="text" id="websiteTrap" class="hp-field" tabindex="-1" autocomplete="off" aria-hidden="true" />
-
         <div class="field full form-foot">
           <button type="submit" id="btnKirimTanya" class="btn-primary">Kirim Pertanyaan</button>
         </div>
@@ -94,7 +84,6 @@
       <div id="statusFormTanya" class="toast hidden" role="status"></div>
     </section>
 
-    <!-- Arsip Tanya Jawab -->
     <section id="arsip-section" class="section">
       <div class="section-head">
         <h2>Arsip Konsultasi</h2>
@@ -108,23 +97,17 @@
           <button id="btnRefreshArsip" class="btn-ghost" type="button">Muat Ulang</button>
         </div>
       </div>
-      <div id="listArsip" class="stack">
-        <p class="muted">Memuat arsip...</p>
-      </div>
+      <div id="listArsip" class="stack"><p class="muted">Memuat arsip...</p></div>
     </section>
 
-    <!-- Agenda & Liputan -->
     <section id="liputan-section" class="section">
       <div class="section-head">
         <h2>Agenda &amp; Liputan</h2>
         <button id="btnRefreshKoran" class="btn-ghost" type="button">Muat Ulang</button>
       </div>
-      <div id="listKoran" class="grid-news">
-        <p class="muted">Memuat agenda...</p>
-      </div>
+      <div id="listKoran" class="grid-news"><p class="muted">Memuat agenda...</p></div>
     </section>
 
-    <!-- Panel Admin -->
     <section id="panelAdmin" class="section hidden">
       <div class="card admin-box">
         <div class="section-head">
@@ -146,9 +129,7 @@
           <div class="toolbar mb-16">
             <button id="btnMuatAntrean" class="btn-ghost" type="button">Cek Antrean</button>
           </div>
-          <div id="listAntrean" class="stack">
-            <p class="muted">Klik "Cek Antrean" untuk melihat pertanyaan masuk.</p>
-          </div>
+          <div id="listAntrean" class="stack"><p class="muted">Klik "Cek Antrean" untuk melihat pertanyaan masuk.</p></div>
         </div>
 
         <div id="tabKoranAdmin" class="tab-panel hidden">
@@ -188,10 +169,7 @@
               <textarea id="koranDeskripsi" rows="4" required></textarea>
             </div>
             <div class="field full form-foot">
-              <label class="check">
-                <input type="checkbox" id="koranPublikasikan" checked />
-                Tayangkan
-              </label>
+              <label class="check"><input type="checkbox" id="koranPublikasikan" checked /> Tayangkan</label>
               <button type="submit" class="btn-primary">Simpan</button>
             </div>
           </form>
@@ -208,7 +186,6 @@
     </div>
   </footer>
 
-  <!-- Modal Login -->
   <div id="modalLogin" class="modal hidden" role="dialog" aria-modal="true">
     <div class="modal-card">
       <div class="modal-head">
