@@ -11,7 +11,6 @@ export default async function handler(req, res) {
   try {
     const { systemInstruction, messages = [] } = req.body || {};
 
-    // Pastikan riwayat tidak kosong dan turn terakhir selalu dari 'user'
     const normalized = (Array.isArray(messages) ? messages : [])
       .slice(-8)
       .map((m) => ({
