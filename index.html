@@ -6,11 +6,13 @@
   <title>Konsultasi Hukum Online Datun KN Padang</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <!-- Topbar ASN Portal -->
+  <div class="cursor-glow" aria-hidden="true"></div>
+
+  <!-- Topbar -->
   <header class="topbar">
     <div class="container topbar-inner">
       <a href="#top" class="brand">
@@ -28,8 +30,8 @@
       </a>
 
       <nav class="top-actions" aria-label="Aksi portal">
-        <a href="#ruang-konsultasi" class="top-link">Konsultasi</a>
-        <a href="#agenda-section" class="top-link">Agenda</a>
+        <button id="btnOpenConsultTop" class="btn-ghost-top" type="button">Ajukan Pertanyaan</button>
+        <a href="#agenda-section" class="top-link">Agenda &amp; Berita</a>
         <button id="btnAuthAction" class="btn-auth" type="button">
           <span id="authIconWrap" aria-hidden="true">
             <svg class="ico" viewBox="0 0 24 24"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
@@ -41,7 +43,7 @@
   </header>
 
   <div id="top" class="container portal-shell">
-    <!-- Sidebar Navigasi ala Portal ASN -->
+    <!-- Sidebar -->
     <aside class="sidebar" aria-label="Menu layanan">
       <div class="side-card">
         <div class="side-title">Menu Layanan</div>
@@ -49,13 +51,13 @@
           <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
           Beranda Layanan
         </a>
-        <a href="#ruang-konsultasi" class="side-link">
+        <a href="#tanya-jawab-section" class="side-link">
           <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-          Ruang Konsultasi
+          Tanya Jawab
         </a>
         <a href="#agenda-section" class="side-link">
           <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-          Agenda &amp; Liputan
+          Agenda &amp; Berita
         </a>
         <a id="sideAdminLink" href="#panelAdmin" class="side-link hidden">
           <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
@@ -63,25 +65,51 @@
         </a>
       </div>
 
-      <div class="side-card side-meta">
-        <div class="side-kicker">Fokus Bidang</div>
-        <p>Perdata (utama), Tata Usaha Negara, serta pengarahan awal Umum &amp; Pidana untuk Kota Padang.</p>
+      <!-- Deskripsi Datun KN Padang (menggantikan Fokus Bidang) -->
+      <div class="side-card side-about">
+        <div class="side-kicker">Tentang Datun KN Padang</div>
+        <p>
+          Bidang Perdata dan Tata Usaha Negara (Datun) Kejaksaan Negeri Padang hadir sebagai layanan informasi dan pertimbangan hukum bagi masyarakat serta instansi.
+        </p>
+        <p>
+          <strong>Tujuan &amp; Manfaat:</strong> membantu warga memahami hak keperdataan, mencegah sengketa sejak dini, dan memberi arah langkah hukum yang tertib.
+        </p>
       </div>
     </aside>
 
     <!-- Konten Utama -->
     <main class="portal-main">
-      <!-- Banner & Ringkasan Metrik -->
+      <!-- Banner -->
       <section id="ringkasan" class="portal-banner">
-        <div class="banner-row">
+        <div class="banner-grid">
           <div>
-            <span class="pill-navy">Layanan Digital Terpadu</span>
+            <span class="pill-palette">Pelayanan Hukum • Kota Padang</span>
             <h1>Konsultasi Hukum Online Datun KN Padang</h1>
             <p class="banner-desc">
-              Ajukan pertanyaan hukum secara terstruktur dan pantau statusnya langsung di daftar tanya jawab.
+              Sampaikan persoalan hukum Anda lewat pop-up konsultasi, lalu pantau status jawabannya secara langsung.
             </p>
+            <div class="banner-actions">
+              <button id="btnOpenConsultHero" class="btn-primary" type="button">
+                <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                Ajukan Pertanyaan
+              </button>
+              <a href="#tanya-jawab-section" class="btn-ghost">Lihat Tanya Jawab</a>
+            </div>
           </div>
-          <a href="#ruang-konsultasi" class="btn-primary">Ajukan Pertanyaan</a>
+
+          <div class="banner-art" aria-hidden="true">
+            <svg class="vec-hero" viewBox="0 0 240 190" fill="none">
+              <circle cx="122" cy="96" r="76" fill="#FFE156" fill-opacity="0.34" class="vec-pulse" />
+              <circle cx="166" cy="64" r="36" fill="#FFB5C2" fill-opacity="0.45" class="vec-float-a" />
+              <rect x="38" y="42" width="84" height="106" rx="14" fill="#FFFFFF" fill-opacity="0.92" class="vec-float-b" />
+              <rect x="52" y="60" width="42" height="6" rx="3" fill="#3777FF" />
+              <line x1="52" y1="80" x2="106" y2="80" stroke="#14264A" stroke-opacity="0.25" stroke-width="4" stroke-linecap="round" />
+              <line x1="52" y1="98" x2="96" y2="98" stroke="#14264A" stroke-opacity="0.18" stroke-width="4" stroke-linecap="round" />
+              <path d="M164 46v96" stroke="#14264A" stroke-width="5" stroke-linecap="round" class="vec-float-a" />
+              <path d="M122 76h84" stroke="#FFBE86" stroke-width="5" stroke-linecap="round" class="vec-float-a" />
+              <rect x="136" y="138" width="56" height="8" rx="4" fill="#3777FF" />
+            </svg>
+          </div>
         </div>
 
         <div class="stats-grid">
@@ -100,172 +128,138 @@
         </div>
       </section>
 
-      <!-- Ruang Konsultasi 2 Kolom -->
-      <section id="ruang-konsultasi" class="portal-section">
-        <div class="consult-two-col">
-          <!-- Kolom 1: Form -->
-          <div class="card">
-            <div class="card-head">
-              <h2>Form Konsultasi</h2>
-              <span class="card-sub">Isi data singkat untuk masuk antrean</span>
-            </div>
-
-            <form id="formPertanyaan" class="form-grid" novalidate>
-              <div class="field">
-                <label for="namaAsli">Nama</label>
-                <input type="text" id="namaAsli" required minlength="2" maxlength="80" placeholder="Nama lengkap atau panggilan" />
-              </div>
-
-              <div class="field">
-                <label for="noHpWa">Nomor HP / WhatsApp</label>
-                <input type="tel" id="noHpWa" maxlength="20" placeholder="08xxxxxxxxxx" />
-              </div>
-
-              <div class="field">
-                <label for="kategoriUtama">Kategori</label>
-                <select id="kategoriUtama" required>
-                  <option value="perdata" selected>Perdata</option>
-                  <option value="tun">Tata Usaha Negara</option>
-                  <option value="umum_pidana">Umum &amp; Pidana</option>
-                </select>
-              </div>
-
-              <div class="field">
-                <label for="subKategori">Subkategori</label>
-                <select id="subKategori" required></select>
-              </div>
-
-              <div class="field full">
-                <label for="pertanyaan">Pertanyaan</label>
-                <textarea id="pertanyaan" rows="4" required minlength="10" maxlength="2000" placeholder="Tuliskan pertanyaan Anda secara ringkas."></textarea>
-              </div>
-
-              <input type="text" id="websiteTrap" class="hp-field" tabindex="-1" autocomplete="off" aria-hidden="true" />
-
-              <div class="field full form-foot">
-                <button type="submit" id="btnKirimTanya" class="btn-primary">Kirim Pertanyaan</button>
-              </div>
-            </form>
-            <div id="statusFormTanya" class="toast hidden" role="status"></div>
+      <!-- Tanya Jawab -->
+      <section id="tanya-jawab-section" class="card interactive-card">
+        <div class="card-head card-head-row">
+          <div>
+            <h2>Tanya Jawab</h2>
+            <span class="card-sub">Pertanyaan baru langsung tampil dengan ikon belum dijawab; terjawab memakai centang verified</span>
           </div>
-
-          <!-- Kolom 2: Daftar Tanya Jawab (Terjawab & Belum Dijawab) -->
-          <div class="card">
-            <div class="card-head card-head-row">
-              <div>
-                <h2>Tanya Jawab</h2>
-                <span class="card-sub">Menampilkan pertanyaan terjawab dan belum dijawab</span>
-              </div>
-              <div class="toolbar">
-                <select id="filterKategoriArsip" aria-label="Filter kategori">
-                  <option value="semua">Semua</option>
-                  <option value="perdata">Perdata</option>
-                  <option value="tun">TUN</option>
-                  <option value="umum_pidana">Umum &amp; Pidana</option>
-                </select>
-                <button id="btnRefreshArsip" class="btn-ghost" type="button">Muat Ulang</button>
-              </div>
-            </div>
-
-            <div id="listFeedKonsultasi" class="stack">
-              <p class="muted">Memuat konsultasi...</p>
-            </div>
+          <div class="toolbar">
+            <select id="filterKategoriArsip" aria-label="Filter kategori">
+              <option value="semua">Semua</option>
+              <option value="perdata">Perdata</option>
+              <option value="tun">TUN</option>
+              <option value="umum_pidana">Umum &amp; Pidana</option>
+            </select>
+            <button id="btnRefreshArsip" class="btn-ghost" type="button">Muat Ulang</button>
+            <button id="btnOpenConsultInline" class="btn-primary" type="button">Ajukan Pertanyaan</button>
           </div>
+        </div>
+
+        <div id="listFeedKonsultasi" class="stack">
+          <p class="muted">Memuat konsultasi...</p>
         </div>
       </section>
 
       <!-- Panel Admin -->
-      <section id="panelAdmin" class="portal-section hidden">
-        <div class="card admin-box">
-          <div class="card-head card-head-row">
-            <div>
-              <h2>Panel Admin</h2>
-              <p id="adminInfoText" class="muted"></p>
-            </div>
+      <section id="panelAdmin" class="card interactive-card hidden">
+        <div class="card-head card-head-row">
+          <div>
+            <h2>Panel Admin</h2>
+            <p id="adminInfoText" class="muted"></p>
           </div>
+        </div>
 
-          <div class="tabs">
-            <button class="tab active" data-tab="tabAntrean" type="button">
-              Antrean <span id="badgeAntrean" class="count-pill">0</span>
-            </button>
-            <button class="tab" data-tab="tabKoranAdmin" type="button">Publikasi Agenda</button>
-          </div>
+        <div class="tabs">
+          <button class="tab active" data-tab="tabAntrean" type="button">
+            Antrean <span id="badgeAntrean" class="count-pill">0</span>
+          </button>
+          <button class="tab" data-tab="tabKoranAdmin" type="button">Publikasi Agenda &amp; Berita</button>
+        </div>
 
-          <div id="tabAntrean" class="tab-panel">
-            <div class="toolbar mb-16">
-              <button id="btnMuatAntrean" class="btn-ghost" type="button">Cek Antrean</button>
-            </div>
-            <div id="listAntrean" class="stack">
-              <p class="muted">Klik "Cek Antrean" untuk melihat pertanyaan masuk.</p>
-            </div>
+        <div id="tabAntrean" class="tab-panel">
+          <div class="toolbar mb-16">
+            <button id="btnMuatAntrean" class="btn-ghost" type="button">Cek Antrean</button>
           </div>
+          <div id="listAntrean" class="stack">
+            <p class="muted">Klik "Cek Antrean" untuk melihat pertanyaan masuk.</p>
+          </div>
+        </div>
 
-          <div id="tabKoranAdmin" class="tab-panel hidden">
-            <form id="formKoranAdmin" class="form-grid">
-              <div class="field full">
-                <label for="koranJudul">Judul</label>
-                <input type="text" id="koranJudul" required maxlength="150" />
-              </div>
-              <div class="field">
-                <label for="koranJenis">Jenis Kegiatan</label>
-                <select id="koranJenis" required>
-                  <option value="pendampingan_hukum">Pendampingan Hukum</option>
-                  <option value="pertimbangan_hukum">Pertimbangan Hukum</option>
-                  <option value="pelayanan_hukum">Pelayanan Hukum</option>
-                  <option value="sosialisasi">Sosialisasi</option>
-                  <option value="bantuan_hukum">Bantuan Hukum</option>
-                </select>
-              </div>
-              <div class="field">
-                <label for="koranTanggal">Tanggal</label>
-                <input type="date" id="koranTanggal" required />
-              </div>
-              <div class="field">
-                <label for="koranLokasi">Lokasi</label>
-                <input type="text" id="koranLokasi" required value="Kota Padang" />
-              </div>
-              <div class="field">
-                <label for="koranFotoUrl">URL Foto</label>
-                <input type="url" id="koranFotoUrl" placeholder="https://..." />
-              </div>
-              <div class="field full">
-                <label for="koranRingkasan">Ringkasan</label>
-                <input type="text" id="koranRingkasan" required maxlength="240" />
-              </div>
-              <div class="field full">
-                <label for="koranDeskripsi">Uraian</label>
-                <textarea id="koranDeskripsi" rows="4" required></textarea>
-              </div>
-              <div class="field full form-foot">
-                <label class="check">
-                  <input type="checkbox" id="koranPublikasikan" checked />
-                  Tayangkan
-                </label>
-                <button type="submit" class="btn-primary">Simpan</button>
-              </div>
-            </form>
-            <div id="statusFormKoran" class="toast hidden" role="status"></div>
-          </div>
+        <div id="tabKoranAdmin" class="tab-panel hidden">
+          <form id="formKoranAdmin" class="form-grid">
+            <div class="field">
+              <label for="koranSumberTipe">Tipe Update</label>
+              <select id="koranSumberTipe">
+                <option value="agenda">Agenda Datun</option>
+                <option value="instagram">Instagram</option>
+                <option value="berita">Berita (Tempo / Kompas)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="koranJenis">Jenis Kegiatan</label>
+              <select id="koranJenis" required>
+                <option value="pendampingan_hukum">Pendampingan Hukum</option>
+                <option value="pertimbangan_hukum">Pertimbangan Hukum</option>
+                <option value="pelayanan_hukum">Pelayanan Hukum</option>
+                <option value="sosialisasi">Sosialisasi</option>
+                <option value="bantuan_hukum">Bantuan Hukum</option>
+              </select>
+            </div>
+            <div class="field full">
+              <label for="koranJudul">Judul / Headline</label>
+              <input type="text" id="koranJudul" required maxlength="150" placeholder="Judul agenda atau berita..." />
+            </div>
+            <div class="field">
+              <label for="koranTanggal">Tanggal</label>
+              <input type="date" id="koranTanggal" required />
+            </div>
+            <div class="field">
+              <label for="koranLokasi">Lokasi / Media</label>
+              <input type="text" id="koranLokasi" required value="Kota Padang" />
+            </div>
+            <div class="field">
+              <label for="koranLinkSumber">Link Instagram / Tempo / Kompas</label>
+              <input type="url" id="koranLinkSumber" placeholder="https://www.instagram.com/p/... atau https://tempo.co/..." />
+            </div>
+            <div class="field">
+              <label for="koranFotoUrl">URL Foto Highlight</label>
+              <input type="url" id="koranFotoUrl" placeholder="https://..." />
+            </div>
+            <div class="field full">
+              <label for="koranRingkasan">Ringkasan</label>
+              <input type="text" id="koranRingkasan" required maxlength="240" />
+            </div>
+            <div class="field full">
+              <label for="koranDeskripsi">Uraian</label>
+              <textarea id="koranDeskripsi" rows="3" required></textarea>
+            </div>
+            <div class="field full form-foot">
+              <label class="check">
+                <input type="checkbox" id="koranPublikasikan" checked />
+                Tayangkan &amp; jadikan highlight
+              </label>
+              <button type="submit" class="btn-primary">Simpan Update</button>
+            </div>
+          </form>
+          <div id="statusFormKoran" class="toast hidden" role="status"></div>
         </div>
       </section>
 
-      <!-- Agenda -->
-      <section id="agenda-section" class="portal-section">
-        <div class="card">
-          <div class="card-head card-head-row">
-            <div>
-              <h2>Agenda &amp; Liputan</h2>
-              <span class="card-sub">Informasi kegiatan Bidang Datun KN Padang</span>
-            </div>
-            <button id="btnRefreshKoran" class="btn-ghost" type="button">Muat Ulang</button>
+      <!-- Agenda & Highlight Berita -->
+      <section id="agenda-section" class="card interactive-card">
+        <div class="card-head card-head-row">
+          <div>
+            <h2>Agenda &amp; Liputan Terbaru</h2>
+            <span class="card-sub">Highlight berita, tautan Tempo/Kompas, dan update Instagram</span>
           </div>
-          <div id="listKoran" class="grid-news">
-            <p class="muted">Memuat agenda...</p>
-          </div>
+          <button id="btnRefreshKoran" class="btn-ghost" type="button">Muat Ulang</button>
+        </div>
+
+        <div id="highlightBerita" class="highlight-box hidden"></div>
+        <div id="listKoran" class="grid-news">
+          <p class="muted">Memuat agenda...</p>
         </div>
       </section>
     </main>
   </div>
+
+  <!-- Tombol Floating PopUp Konsultasi -->
+  <button id="btnFloatingConsult" class="fab-consult" type="button" aria-label="Ajukan Pertanyaan">
+    <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+    <span>Tanya Hukum</span>
+  </button>
 
   <footer class="footer">
     <div class="container footer-inner">
@@ -273,6 +267,52 @@
       <span>Kejaksaan Negeri Padang • Kota Padang</span>
     </div>
   </footer>
+
+  <!-- PopUp Form Konsultasi -->
+  <div id="modalKonsultasi" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="consultTitle">
+    <div class="modal-card modal-wide">
+      <div class="modal-head">
+        <div>
+          <span class="pill-mini">Form Konsultasi</span>
+          <h3 id="consultTitle">Ajukan Pertanyaan Hukum</h3>
+        </div>
+        <button id="btnCloseConsult" class="close-btn" type="button" aria-label="Tutup">&times;</button>
+      </div>
+
+      <form id="formPertanyaan" class="form-grid" novalidate>
+        <div class="field">
+          <label for="namaAsli">Nama</label>
+          <input type="text" id="namaAsli" required minlength="2" maxlength="80" placeholder="Nama lengkap atau panggilan" />
+        </div>
+        <div class="field">
+          <label for="noHpWa">Nomor HP / WhatsApp</label>
+          <input type="tel" id="noHpWa" maxlength="20" placeholder="08xxxxxxxxxx" />
+        </div>
+        <div class="field">
+          <label for="kategoriUtama">Kategori</label>
+          <select id="kategoriUtama" required>
+            <option value="perdata" selected>Perdata</option>
+            <option value="tun">Tata Usaha Negara</option>
+            <option value="umum_pidana">Umum &amp; Pidana</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="subKategori">Subkategori</label>
+          <select id="subKategori" required></select>
+        </div>
+        <div class="field full">
+          <label for="pertanyaan">Pertanyaan</label>
+          <textarea id="pertanyaan" rows="4" required minlength="10" maxlength="2000" placeholder="Tuliskan duduk perkara dan inti pertanyaan Anda..."></textarea>
+        </div>
+        <input type="text" id="websiteTrap" class="hp-field" tabindex="-1" autocomplete="off" aria-hidden="true" />
+        <div class="field full form-foot">
+          <button type="button" id="btnCancelConsult" class="btn-ghost">Batal</button>
+          <button type="submit" id="btnKirimTanya" class="btn-primary">Kirim Pertanyaan</button>
+        </div>
+      </form>
+      <div id="statusFormTanya" class="toast hidden" role="status"></div>
+    </div>
+  </div>
 
   <!-- Modal Login Admin -->
   <div id="modalLogin" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
