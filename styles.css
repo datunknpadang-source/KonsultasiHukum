@@ -315,37 +315,125 @@ button:hover, .btn-primary:hover, .btn-ghost:hover { transform: translateY(-1.5p
 .ig-embed-wrap { margin-top: 6px; border-radius: 10px; overflow: hidden; border: 1px solid var(--line); }
 .ig-embed-wrap iframe { width: 100%; height: 280px; border: 0; display: block; }
 
-/* Fab & Chat WhatsApp */
+/* Fab & Chat WhatsApp (Tema Portal Datun) */
 .fab-consult {
-  position: fixed; right: 22px; bottom: 22px; z-index: 35;
+  position: fixed; right: 22px; bottom: 22px; z-index: 49;
   background: linear-gradient(135deg, var(--cobalt) 0%, var(--navy) 100%);
   color: #fff; border-radius: 999px; padding: 12px 18px; box-shadow: 0 14px 28px rgba(20, 38, 74, 0.24);
 }
-.wa-chat-modal { position: fixed; right: 22px; bottom: 84px; z-index: 48; width: min(380px, calc(100vw - 32px)); }
-.wa-chat-window {
-  background: #efeae2; border: 1px solid var(--line); border-radius: 18px; overflow: hidden;
-  box-shadow: 0 22px 48px rgba(20, 38, 74, 0.26); display: flex; flex-direction: column;
-  height: min(520px, 72vh); animation: popIn 0.2s ease;
+.wa-chat-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 48;
+  background: rgba(20, 38, 74, 0.14);
+  backdrop-filter: blur(2px);
 }
-.wa-chat-head { background: #075e54; color: #fff; padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.wa-chat-window {
+  position: fixed;
+  right: 22px;
+  bottom: 84px;
+  width: min(390px, calc(100vw - 32px));
+  background: linear-gradient(180deg, #fffaf3 0%, #fff3e3 100%);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 24px 54px rgba(20, 38, 74, 0.24);
+  display: flex;
+  flex-direction: column;
+  height: min(520px, 72vh);
+  animation: popIn 0.2s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+.wa-chat-head {
+  background: linear-gradient(135deg, var(--navy) 0%, var(--cobalt-deep) 100%);
+  color: #fff;
+  padding: 13px 15px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
 .wa-chat-peer { display: flex; align-items: center; gap: 10px; min-width: 0; }
-.wa-chat-avatar { width: 36px; height: 36px; border-radius: 999px; background: rgba(255, 255, 255, 0.18); display: grid; place-items: center; font-size: 1.1rem; flex-shrink: 0; }
-.wa-chat-name { font-size: 0.92rem; font-weight: 700; line-height: 1.2; }
+.wa-chat-avatar {
+  width: 38px; height: 38px; border-radius: 12px;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  display: grid; place-items: center; font-size: 1.1rem; flex-shrink: 0;
+}
+.wa-chat-name { font-family: "Plus Jakarta Sans", sans-serif; font-size: 0.94rem; font-weight: 700; line-height: 1.2; }
 .wa-chat-status { font-size: 0.72rem; color: rgba(255, 255, 255, 0.85); }
 .wa-chat-head-actions { display: flex; align-items: center; gap: 6px; }
-.wa-form-btn { background: rgba(255, 255, 255, 0.18); color: #fff; border: 1px solid rgba(255, 255, 255, 0.28); border-radius: 8px; padding: 5px 9px; font-size: 0.74rem; }
-.wa-close-btn { background: transparent; color: #fff; font-size: 1.25rem; padding: 2px 7px; border-radius: 8px; }
-.wa-chat-messages {
-  flex: 1; padding: 14px; overflow-y: auto; display: flex; flex-direction: column; gap: 9px;
-  background-image: radial-gradient(rgba(20, 38, 74, 0.05) 1px, transparent 0); background-size: 18px 18px;
+.wa-close-btn {
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+  font-size: 1.25rem;
+  line-height: 1;
+  padding: 4px 10px;
+  border-radius: 10px;
 }
-.wa-msg { max-width: 84%; padding: 9px 12px; border-radius: 12px; font-size: 0.85rem; line-height: 1.48; box-shadow: 0 2px 6px rgba(20, 38, 74, 0.08); word-wrap: break-word; }
-.wa-msg-bot { align-self: flex-start; background: #fff; color: var(--ink); border-top-left-radius: 3px; }
-.wa-msg-user { align-self: flex-end; background: #d9fdd3; color: #111b21; border-top-right-radius: 3px; }
-.wa-msg-time { display: block; text-align: right; font-size: 0.67rem; color: #667781; margin-top: 3px; }
-.wa-chat-input-bar { background: #f0f2f5; padding: 8px 10px; display: flex; gap: 8px; align-items: center; border-top: 1px solid rgba(20, 38, 74, 0.08); }
-.wa-chat-input-bar input { flex: 1; background: #fff; border: 1px solid #d1d7db; border-radius: 999px; padding: 9px 14px; font-size: 0.86rem; }
-.wa-send-btn { width: 38px; height: 38px; border-radius: 999px; padding: 0; background: #008069; color: #fff; font-size: 0.95rem; }
+.wa-close-btn:hover { background: rgba(255, 255, 255, 0.24); }
+.wa-chat-messages {
+  flex: 1;
+  padding: 14px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background-image:
+    radial-gradient(circle at 15% 15%, rgba(55, 119, 255, 0.06), transparent 40%),
+    radial-gradient(circle at 85% 85%, rgba(255, 190, 134, 0.16), transparent 42%);
+}
+.wa-msg {
+  max-width: 85%;
+  padding: 10px 13px;
+  border-radius: 14px;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  box-shadow: 0 4px 12px rgba(20, 38, 74, 0.06);
+  word-wrap: break-word;
+}
+.wa-msg-bot {
+  align-self: flex-start;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-top-left-radius: 4px;
+}
+.wa-msg-user {
+  align-self: flex-end;
+  background: linear-gradient(135deg, #e7f0ff 0%, #dbe8ff 100%);
+  color: var(--navy);
+  border: 1px solid rgba(55, 119, 255, 0.22);
+  border-top-right-radius: 4px;
+}
+.wa-msg-time {
+  display: block;
+  text-align: right;
+  font-size: 0.67rem;
+  color: var(--muted);
+  margin-top: 4px;
+}
+.wa-chat-input-bar {
+  background: var(--surface);
+  padding: 10px;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  border-top: 1px solid var(--line);
+}
+.wa-chat-input-bar input {
+  flex: 1;
+  background: #fffaf3;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 9px 14px;
+  font-size: 0.86rem;
+}
+.wa-send-btn {
+  width: 40px; height: 40px; border-radius: 999px; padding: 0;
+  background: linear-gradient(135deg, var(--cobalt) 0%, var(--cobalt-deep) 100%);
+  color: #fff; font-size: 0.95rem;
+  box-shadow: 0 8px 18px rgba(55, 119, 255, 0.24);
+}
 
 /* Tabs & Modal */
 .tabs { display: flex; gap: 8px; border-bottom: 1px solid var(--line); padding-bottom: 10px; margin-bottom: 16px; }
