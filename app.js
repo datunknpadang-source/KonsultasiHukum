@@ -30,12 +30,15 @@ const firebaseConfig = {
 };
 
 const EMAIL_WEBHOOK_URL = "";
+const GEMINI_PROXY_URL = "/api/gemini-hukum";
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
 
 let currentUser = null;
+// Map antreanId -> noHpWa (hanya terisi saat admin login)
+let adminPhoneByAntreanId = new Map();
 
 // Hari besar Indonesia & internasional (MM-DD)
 const HARI_BESAR = [
@@ -89,22 +92,17 @@ function renderHolidayPopover() {
   pop.classList.add(nearest.theme || "theme-festive");
   emblem.textContent = nearest.emblem;
 
-  if (nearest.diffDays === 0) {
-    tag.textContent = "Hari Ini Dirayakan";
-  } else if (nearest.diffDays === 1) {
-    tag.textContent = "Besok";
-  } else {
-    tag.textContent = `${nearest.diffDays} Hari Lagi`;
-  }
+  if (nearest.diffDays === 0) tag.textContent = "Hari Ini Dirayakan";
+  else if (nearest.diffDays === 1) tag.textContent = "Besok";
+  else tag.textContent = `${nearest.diffDays} Hari Lagi`;
 
   title.textContent = nearest.judul;
   desc.textContent = nearest.desc;
 
-  const nextList = enriched.slice(1, 3).map((item) => {
+  upcoming.innerHTML = enriched.slice(1, 3).map((item) => {
     const tgl = new Intl.DateTimeFormat("id-ID", { day: "2-digit", month: "short", timeZone: "UTC" }).format(item.targetDate);
     return `<span>• ${esc(item.judul)} (${tgl} • ${item.diffDays} hr lagi)</span>`;
-  });
-  upcoming.innerHTML = nextList.join("");
+  }).join("");
 }
 
 function updateRealtimeClock() {
@@ -125,7 +123,6 @@ function updateRealtimeClock() {
   }).format(now).replace(/\./g, ":") + " WIB";
 }
 
-// Interaksi hover/klik/fokus popover kalender
 const clockHost = document.querySelector(".clock-host");
 const clockWidget = document.getElementById("clockWidget");
 const holidayPopover = document.getElementById("holidayPopover");
@@ -159,7 +156,6 @@ updateRealtimeClock();
 renderHolidayPopover();
 setInterval(updateRealtimeClock, 1000);
 
-// Efek cahaya mengikuti kursor
 document.addEventListener("pointermove", (e) => {
   document.documentElement.style.setProperty("--mx", `${e.clientX}px`);
   document.documentElement.style.setProperty("--my", `${e.clientY}px`);
@@ -254,6 +250,7 @@ function badgeStatus(isAnswered) {
 // PopUp Konsultasi + Klik di luar & Esc untuk keluar
 const modalKonsultasi = document.getElementById("modalKonsultasi");
 const modalLogin = document.getElementById("modalLogin");
+const modalChatGemini = document.getElementById("modalChatGemini");
 
 function openConsultModal() {
   document.getElementById("statusFormTanya").classList.add("hidden");
@@ -263,9 +260,7 @@ function openConsultModal() {
 function closeConsultModal() { modalKonsultasi.classList.add("hidden"); }
 function closeLoginModal() { modalLogin.classList.add("hidden"); }
 
-["btnOpenConsultHero", "btnFloatingConsult"].forEach((id) => {
-  document.getElementById(id).addEventListener("click", openConsultModal);
-});
+document.getElementById("btnOpenConsultHero").addEventListener("click", openConsultModal);
 document.getElementById("btnCloseConsult").addEventListener("click", closeConsultModal);
 document.getElementById("btnCancelConsult").addEventListener("click", closeConsultModal);
 
@@ -280,6 +275,7 @@ document.addEventListener("keydown", (e) => {
     closeConsultModal();
     closeLoginModal();
     holidayPopover.classList.add("hidden");
+    modalChatGemini.classList.add("hidden");
   }
 });
 
@@ -311,7 +307,7 @@ function updateStats(items) {
   document.getElementById("statMenunggu").textContent = String(items.length - terjawab);
 }
 
-// Kirim Pertanyaan
+// Kirim Pertanyaan (sesuai Firestore rules: noHpWa hanya di antrean_pertanyaan)
 const formPertanyaan = document.getElementById("formPertanyaan");
 const statusFormTanya = document.getElementById("statusFormTanya");
 formPertanyaan.addEventListener("submit", async (e) => {
@@ -365,7 +361,7 @@ const filterKategoriArsip = document.getElementById("filterKategoriArsip");
 async function loadFeedKonsultasi(force = false) {
   const kat = filterKategoriArsip.value;
   const cacheKey = `feed_pal_${kat}`;
-  if (!force) {
+  if (!force && !currentUser) {
     const cached = getCache(cacheKey);
     if (cached) { updateStats(cached); return renderFeed(cached); }
   }
@@ -376,7 +372,7 @@ async function loadFeedKonsultasi(force = false) {
       : query(collection(db, "pertanyaan_publik"), where("kategoriUtama", "==", kat), orderBy("dibuatAt", "desc"), limit(15));
     const snap = await getDocs(qPub);
     const items = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-    setCache(cacheKey, items);
+    if (!currentUser) setCache(cacheKey, items);
     updateStats(items);
     renderFeed(items);
   } catch {
@@ -393,6 +389,11 @@ function renderFeed(items) {
       isAnswered && formatWaktu(item.dijawabAt) && `Dijawab ${formatWaktu(item.dijawabAt)}`
     ].filter(Boolean).join(" • ");
 
+    const phone = currentUser ? adminPhoneByAntreanId.get(item.antreanId || "") : "";
+    const phoneChip = currentUser && phone
+      ? `<span class="admin-phone-chip">HP: ${esc(phone)}</span>`
+      : "";
+
     const deleteBtn = currentUser
       ? `<button type="button" class="btn-ghost btn-hapus-feed" data-id="${esc(item.id)}" data-antrean="${esc(item.antreanId || "")}">Hapus</button>`
       : "";
@@ -405,6 +406,7 @@ function renderFeed(items) {
             <span class="chip">${esc(LABEL_KATEGORI[item.kategoriUtama] || item.kategoriUtama)}</span>
             <span class="chip">${esc(item.subKategori || "")}</span>
             <span>${esc(item.namaTampil || "Warga")}</span>
+            ${phoneChip}
           </div>
           <div class="toolbar">
             <span>${esc(waktu)}</span>
@@ -429,8 +431,8 @@ function renderFeed(items) {
         try { await deleteDoc(doc(db, "antrean_pertanyaan", btn.dataset.antrean)); } catch {}
       }
       sessionStorage.removeItem("feed_pal_semua");
+      await loadAntrean();
       await loadFeedKonsultasi(true);
-      if (currentUser) await loadAntrean();
     });
   });
 }
@@ -542,6 +544,7 @@ onAuthStateChanged(auth, async (user) => {
     document.getElementById("adminInfoText").textContent = user.email;
     await loadAntrean();
   } else {
+    adminPhoneByAntreanId = new Map();
     authBtnLabel.textContent = "Admin";
     authIconWrap.innerHTML = ICON_LOGIN;
     btnAuthAction.classList.remove("is-logout");
@@ -560,7 +563,7 @@ document.querySelectorAll(".tab").forEach((btn) => {
   });
 });
 
-// Antrean Admin
+// Antrean Admin + sinkronisasi nomor HP untuk feed admin
 const listAntrean = document.getElementById("listAntrean");
 const badgeAntrean = document.getElementById("badgeAntrean");
 document.getElementById("btnMuatAntrean").addEventListener("click", loadAntrean);
@@ -568,8 +571,16 @@ document.getElementById("btnMuatAntrean").addEventListener("click", loadAntrean)
 async function loadAntrean() {
   listAntrean.innerHTML = `<p class="muted">Memuat antrean...</p>`;
   try {
-    const snap = await getDocs(query(collection(db, "antrean_pertanyaan"), orderBy("dibuatAt", "desc"), limit(20)));
+    const snap = await getDocs(query(collection(db, "antrean_pertanyaan"), orderBy("dibuatAt", "desc"), limit(50)));
     badgeAntrean.textContent = String(snap.size);
+
+    const nextMap = new Map();
+    snap.docs.forEach((d) => {
+      const data = d.data();
+      if (data.noHpWa) nextMap.set(d.id, data.noHpWa);
+    });
+    adminPhoneByAntreanId = nextMap;
+
     if (snap.empty) return (listAntrean.innerHTML = `<p class="muted">Tidak ada pertanyaan baru.</p>`);
 
     const docsMap = new Map(snap.docs.map((d) => [d.id, d.data()]));
@@ -671,6 +682,84 @@ formKoranAdmin.addEventListener("submit", async (e) => {
     loadKoran(true);
   } catch (err) {
     showToast(statusFormKoran, `Gagal menyimpan (${err.code || "error"}).`, true);
+  }
+});
+
+// Chat WhatsApp Gemini (Khusus Hukum)
+const waChatMessages = document.getElementById("waChatMessages");
+const formChatGemini = document.getElementById("formChatGemini");
+const inputChatGemini = document.getElementById("inputChatGemini");
+const chatHistory = [];
+
+const LEGAL_KEYWORDS = [
+  "hukum", "perdata", "pidana", "tun", "tata usaha negara", "gugatan", "sengketa",
+  "kontrak", "perjanjian", "wanprestasi", "tanah", "sertifikat", "waris", "utang",
+  "piutang", "pengadilan", "jaksa", "datun", "somasi", "mediasi", "izin", "perizinan",
+  "sk", "asn", "lelang", "pengadaan", "notaris", "akta", "pt", "cv", "perceraian",
+  "hak asuh", "penipuan", "penggelapan", "ite", "pasal", "uu", "undang-undang", "perda"
+];
+
+function isLegalTopic(text = "") {
+  const lower = text.toLowerCase();
+  return LEGAL_KEYWORDS.some((kw) => lower.includes(kw));
+}
+
+function appendWaMessage(text, sender = "bot") {
+  const nowTime = new Intl.DateTimeFormat("id-ID", {
+    hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta"
+  }).format(new Date()).replace(/\./g, ":");
+  const div = document.createElement("div");
+  div.className = `wa-msg wa-msg-${sender === "user" ? "user" : "bot"}`;
+  div.innerHTML = `<p>${esc(text)}</p><span class="wa-msg-time">${esc(nowTime)}</span>`;
+  waChatMessages.appendChild(div);
+  waChatMessages.scrollTop = waChatMessages.scrollHeight;
+}
+
+document.getElementById("btnFloatingConsult").addEventListener("click", () => {
+  modalChatGemini.classList.toggle("hidden");
+  if (!modalChatGemini.classList.contains("hidden")) inputChatGemini.focus();
+});
+document.getElementById("btnCloseChatGemini").addEventListener("click", () => {
+  modalChatGemini.classList.add("hidden");
+});
+document.getElementById("btnOpenFormFromChat").addEventListener("click", () => {
+  modalChatGemini.classList.add("hidden");
+  openConsultModal();
+});
+
+formChatGemini.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const prompt = inputChatGemini.value.trim();
+  if (!prompt) return;
+  inputChatGemini.value = "";
+  appendWaMessage(prompt, "user");
+
+  if (!isLegalTopic(prompt) && chatHistory.length === 0) {
+    appendWaMessage(
+      "Maaf, asisten ini khusus membahas perihal hukum (perdata, TUN, perjanjian, pertanahan, atau prosedur hukum). Untuk konsultasi resmi ke JPN, klik tombol 'Form Datun' di atas.",
+      "bot"
+    );
+    return;
+  }
+
+  chatHistory.push({ role: "user", text: prompt });
+
+  try {
+    const res = await fetch(GEMINI_PROXY_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        systemInstruction:
+          "Anda adalah asisten informasi hukum untuk layanan Datun. Jawab hanya pertanyaan terkait hukum dalam bahasa Indonesia yang ringkas, jelas, dan sertakan catatan bahwa ini bukan nasihat hukum mengikat.",
+        messages: chatHistory.slice(-8)
+      })
+    });
+    const data = await res.json();
+    const reply = data.reply || "Maaf, tidak ada respons dari Gemini.";
+    chatHistory.push({ role: "model", text: reply });
+    appendWaMessage(reply, "bot");
+  } catch {
+    appendWaMessage("Terjadi gangguan koneksi ke layanan Gemini. Anda juga bisa memakai tombol 'Form Datun'.", "bot");
   }
 });
 
