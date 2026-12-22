@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Konsultasi Hukum & Koran Datun — Kejaksaan Negeri Padang</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Header -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <div class="brand-badge">DTN</div>
+        <div>
+          <h1>Konsultasi Hukum & Koran Datun</h1>
+          <p>Bidang Perdata dan Tata Usaha Negara — Kejaksaan Negeri Padang</p>
+        </div>
+      </div>
+      <nav class="nav-links">
+        <a href="#tanya">Konsultasi</a>
+        <a href="#arsip">Tanya Jawab</a>
+        <a href="#koran">Koran Datun</a>
+        <button id="btnOpenAdmin" class="btn-outline" type="button">Login Admin</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="hero-text">
+        <span class="pill">Layanan Informasi Awal • Tanpa Login Warga</span>
+        <h2>Tanya Masalah Hukum Secara Mudah, Baca Agenda Kegiatan Datun</h2>
+        <p>
+          Fokus utama pada permasalahan <strong>Perdata</strong> (seperti pertanahan, perjanjian, utang-piutang),
+          serta menerima pertanyaan <strong>Tata Usaha Negara</strong> maupun <strong>Umum/Pidana</strong> sebagai informasi awal.
+        </p>
+        <div class="hero-actions">
+          <a href="#tanya" class="btn-primary">Ajukan Pertanyaan</a>
+          <a href="#koran" class="btn-secondary">Lihat Koran Datun</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Form Pertanyaan Warga -->
+    <section id="tanya" class="card section">
+      <div class="section-head">
+        <h2>Ajukan Pertanyaan Hukum</h2>
+        <p>Cukup isi formulir singkat di bawah ini. Nomor HP hanya disimpan untuk keperluan admin dan tidak ditampilkan ke publik.</p>
+      </div>
+
+      <form id="formPertanyaan" class="form-grid">
+        <div class="form-group">
+          <label for="namaAsli">Nama Lengkap / Panggilan *</label>
+          <input type="text" id="namaAsli" required minlength="2" maxlength="80" placeholder="Contoh: Budi Santoso" />
+        </div>
+
+        <div class="form-group">
+          <label for="noHpWa">Nomor HP / WhatsApp (Opsional, khusus admin)</label>
+          <input type="tel" id="noHpWa" maxlength="20" placeholder="Contoh: 081234567890" />
+        </div>
+
+        <div class="form-group">
+          <label for="kategoriUtama">Kategori Utama *</label>
+          <select id="kategoriUtama" required>
+            <option value="perdata" selected>Perdata (Utama)</option>
+            <option value="tun">Tata Usaha Negara (TUN)</option>
+            <option value="umum_pidana">Umum &amp; Pidana</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="subKategori">Subkategori *</label>
+          <select id="subKategori" required></select>
+        </div>
+
+        <div class="form-group full">
+          <label for="pertanyaan">Pertanyaan Anda *</label>
+          <textarea id="pertanyaan" rows="4" required minlength="10" maxlength="2000" placeholder="Jelaskan pertanyaan Anda secara singkat dan jelas (hindari menuliskan NIK/nomor rekening)..."></textarea>
+        </div>
+
+        <!-- Honeypot anti-spam -->
+        <input type="text" id="websiteTrap" class="hidden" tabindex="-1" autocomplete="off" />
+
+        <div class="form-group full form-footer">
+          <small class="muted">Catatan: Jawaban bersifat informasi/konsultasi awal, bukan pendapat hukum mengikat (legal opinion).</small>
+          <button type="submit" id="btnKirimTanya" class="btn-primary">Kirim Pertanyaan</button>
+        </div>
+      </form>
+      <div id="statusFormTanya" class="alert hidden"></div>
+    </section>
+
+    <!-- Arsip Tanya Jawab Publik -->
+    <section id="arsip" class="section">
+      <div class="section-head row-between">
+        <div>
+          <h2>Tanya Jawab Publik</h2>
+          <p>Jawaban yang sudah disetujui dan diterbitkan oleh admin Datun.</p>
+        </div>
+        <div class="filter-bar">
+          <select id="filterKategoriArsip">
+            <option value="semua">Semua Kategori</option>
+            <option value="perdata">Perdata</option>
+            <option value="tun">Tata Usaha Negara (TUN)</option>
+            <option value="umum_pidana">Umum &amp; Pidana</option>
+          </select>
+          <button id="btnRefreshArsip" class="btn-outline" type="button">Muat Ulang</button>
+        </div>
+      </div>
+
+      <div id="listArsip" class="qa-list">
+        <p class="muted">Memuat tanya jawab...</p>
+      </div>
+    </section>
+
+    <!-- Koran / Agenda Datun -->
+    <section id="koran" class="section">
+      <div class="section-head row-between">
+        <div>
+          <h2>Koran &amp; Agenda Datun</h2>
+          <p>Dokumentasi kegiatan, pendampingan hukum, dan sosialisasi Bidang Datun Kejari Padang.</p>
+        </div>
+        <button id="btnRefreshKoran" class="btn-outline" type="button">Muat Ulang</button>
+      </div>
+
+      <div id="listKoran" class="news-grid">
+        <p class="muted">Memuat berita kegiatan...</p>
+      </div>
+    </section>
+
+    <!-- Panel Admin (Muncul setelah login) -->
+    <section id="panelAdmin" class="card section hidden">
+      <div class="section-head row-between">
+        <div>
+          <span class="pill pill-admin">Mode Admin Aktif</span>
+          <h2>Panel Kelola Datun</h2>
+          <p id="adminInfoText">Login sebagai admin.</p>
+        </div>
+        <button id="btnLogoutAdmin" class="btn-danger" type="button">Keluar</button>
+      </div>
+
+      <div class="admin-tabs">
+        <button class="tab-btn active" data-tab="tabAntrean" type="button">Antrean Pertanyaan</button>
+        <button class="tab-btn" data-tab="tabKoranAdmin" type="button">Kelola Koran Datun</button>
+      </div>
+
+      <!-- Tab Antrean -->
+      <div id="tabAntrean" class="tab-content">
+        <div class="row-between mb-12">
+          <h3>Pertanyaan Masuk (Belum Dijawab)</h3>
+          <button id="btnMuatAntrean" class="btn-outline" type="button">Segarkan Antrean</button>
+        </div>
+        <div id="listAntrean" class="qa-list">
+          <p class="muted">Klik "Segarkan Antrean" untuk memuat pertanyaan masuk.</p>
+        </div>
+      </div>
+
+      <!-- Tab Koran Admin -->
+      <div id="tabKoranAdmin" class="tab-content hidden">
+        <h3>Tambah Berita / Agenda Koran Datun</h3>
+        <form id="formKoranAdmin" class="form-grid mb-20">
+          <div class="form-group full">
+            <label for="koranJudul">Judul Kegiatan *</label>
+            <input type="text" id="koranJudul" required maxlength="150" placeholder="Contoh: Pendampingan Hukum Bersama Pemko Padang" />
+          </div>
+          <div class="form-group">
+            <label for="koranJenis">Jenis Kegiatan *</label>
+            <select id="koranJenis" required>
+              <option value="pendampingan_hukum">Pendampingan Hukum</option>
+              <option value="pertimbangan_hukum">Pertimbangan Hukum</option>
+              <option value="pelayanan_hukum">Pelayanan Hukum</option>
+              <option value="sosialisasi">Sosialisasi / Penyuluhan</option>
+              <option value="bantuan_hukum">Bantuan Hukum</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="koranTanggal">Tanggal Kegiatan *</label>
+            <input type="date" id="koranTanggal" required />
+          </div>
+          <div class="form-group">
+            <label for="koranLokasi">Lokasi *</label>
+            <input type="text" id="koranLokasi" required placeholder="Contoh: Kota Padang" />
+          </div>
+          <div class="form-group">
+            <label for="koranFotoUrl">URL Foto Kegiatan (WebP/JPG)</label>
+            <input type="url" id="koranFotoUrl" placeholder="https://..." />
+          </div>
+          <div class="form-group full">
+            <label for="koranRingkasan">Ringkasan Singkat *</label>
+            <input type="text" id="koranRingkasan" required maxlength="240" placeholder="1–2 kalimat ringkasan berita" />
+          </div>
+          <div class="form-group full">
+            <label for="koranDeskripsi">Deskripsi Lengkap *</label>
+            <textarea id="koranDeskripsi" rows="4" required placeholder="Uraian lengkap kegiatan Datun..."></textarea>
+          </div>
+          <div class="form-group full form-footer">
+            <label class="checkbox-inline">
+              <input type="checkbox" id="koranPublikasikan" checked />
+              Langsung tampilkan ke publik
+            </label>
+            <button type="submit" class="btn-primary">Terbitkan Berita</button>
+          </div>
+        </form>
+        <div id="statusFormKoran" class="alert hidden"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>&copy; 2026 Bidang Perdata dan Tata Usaha Negara (Datun) — Kejaksaan Negeri Padang</p>
+    </div>
+  </footer>
+
+  <!-- Modal Login Admin -->
+  <div id="modalLogin" class="modal hidden">
+    <div class="modal-card">
+      <div class="row-between mb-12">
+        <h3>Login Admin Datun</h3>
+        <button id="btnCloseModal" class="btn-icon" type="button">&times;</button>
+      </div>
+      <form id="formLoginAdmin">
+        <div class="form-group mb-12">
+          <label for="loginEmail">Email Admin</label>
+          <input type="email" id="loginEmail" required placeholder="datunknpadang@gmail.com" />
+        </div>
+        <div class="form-group mb-12">
+          <label for="loginPassword">Password</label>
+          <input type="password" id="loginPassword" required placeholder="Masukkan password" />
+        </div>
+        <div id="loginError" class="alert alert-error hidden mb-12"></div>
+        <button type="submit" class="btn-primary full-width">Masuk</button>
+      </form>
+    </div>
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
