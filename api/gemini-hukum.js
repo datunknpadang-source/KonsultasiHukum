@@ -10,21 +10,39 @@ export default async function handler(req, res) {
 
   try {
     const { systemInstruction, messages = [] } = req.body || {};
-    const contents = (Array.isArray(messages) ? messages : [])
+
+    // Pastikan riwayat tidak kosong dan turn terakhir selalu dari 'user'
+    const normalized = (Array.isArray(messages) ? messages : [])
       .slice(-8)
       .map((m) => ({
         role: m.role === "model" ? "model" : "user",
-        parts: [{ text: String(m.text || "").slice(0, 2000) }]
-      }));
+        text: String(m.text || "").trim().slice(0, 2000)
+      }))
+      .filter((m) => m.text.length > 0);
+
+    if (!normalized.length) {
+      return res.status(400).json({ reply: "Pertanyaan tidak boleh kosong." });
+    }
+
+    const contents = normalized.map((m) => ({
+      role: m.role,
+      parts: [{ text: m.text }]
+    }));
 
     const response = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(apiKey)}`,
       {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           systemInstruction: {
-            parts: [{ text: systemInstruction || "Jawab hanya pertanyaan hukum dalam bahasa Indonesia." }]
+            parts: [
+              {
+                text:
+                  systemInstruction ||
+                  "Anda adalah asisten informasi hukum untuk layanan Datun. Jawab hanya pertanyaan terkait hukum dalam bahasa Indonesia yang ringkas, jelas, dan sertakan catatan bahwa ini bukan nasihat hukum mengikat."
+              }
+            ]
           },
           contents
         })
