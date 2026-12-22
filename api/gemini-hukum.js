@@ -3,7 +3,7 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: "Method not allowed" });
   }
 
-  const apiKey = process.env.GEMINI_API_KEY;
+  const apiKey = (process.env.GEMINI_API_KEY || "").trim();
   if (!apiKey) {
     return res.status(500).json({ reply: "GEMINI_API_KEY belum diatur di Vercel." });
   }
@@ -31,12 +31,21 @@ export default async function handler(req, res) {
       }
     );
 
-    const data = await response.json();
+    const data = await response.json().catch(() => ({}));
+
+    if (!response.ok) {
+      const apiMsg = data?.error?.message || `HTTP ${response.status}`;
+      return res.status(response.status).json({
+        reply: `Error Gemini API: ${apiMsg}`
+      });
+    }
+
     const reply =
       data?.candidates?.[0]?.content?.parts
         ?.map((p) => p.text)
         .filter(Boolean)
-        .join("\n") || "Maaf, tidak ada jawaban yang dapat dihasilkan.";
+        .join("\n") ||
+      `Tidak ada teks balasan (finishReason: ${data?.candidates?.[0]?.finishReason || "unknown"}).`;
 
     return res.status(200).json({ reply });
   } catch {
