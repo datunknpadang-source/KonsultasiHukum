@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
   <div class="cursor-glow" aria-hidden="true"></div>
@@ -17,7 +17,7 @@
     <div class="container topbar-inner">
       <a href="#top" class="brand">
         <img
-          src="logo-datun.png"
+          src="./logo-datun.png"
           alt="Logo Datun KN Padang"
           class="brand-logo"
           onerror="this.style.display='none'; this.nextElementSibling.style.display='grid';"
@@ -28,19 +28,6 @@
           <span class="brand-sub">Portal Layanan Datun • Kejaksaan Negeri Padang</span>
         </span>
       </a>
-
-      <!-- Animasi vektor orang kebingungan masalah hukum -->
-      <div class="topbar-pace-lane" aria-hidden="true">
-        <div class="pacer-actor">
-          <span class="q-marks">? ? ?</span>
-          <svg class="pacer-svg" viewBox="0 0 64 56" fill="none">
-            <circle cx="32" cy="14" r="7" fill="#14264A" />
-            <path d="M25 25h14l3 14H22l3-14Z" fill="#3777FF" />
-            <path class="leg-a" d="M27 39l-5 14" stroke="#14264A" stroke-width="4" stroke-linecap="round" />
-            <path class="leg-b" d="M37 39l5 14" stroke="#14264A" stroke-width="4" stroke-linecap="round" />
-          </svg>
-        </div>
-      </div>
 
       <nav class="top-actions" aria-label="Aksi portal">
         <button id="btnAuthAction" class="btn-auth" type="button">
@@ -423,6 +410,6 @@
     </div>
   </div>
 
-  <script type="module" src="app.js"></script>
+  <script type="module" src="./app.js"></script>
 </body>
 </html>
