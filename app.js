@@ -36,11 +36,31 @@ const auth = getAuth(app);
 const db = getFirestore(app);
 
 const SUBKATEGORI = {
-  perdata: ["Pertanahan & Sengketa Tanah", "Perjanjian / Wanprestasi", "Utang-Piutang & Jaminan", "Keluarga & Waris", "Perdata Lainnya"],
-  tun: ["Keputusan / SK Pejabat", "Perizinan & Pelayanan Publik", "Kepegawaian ASN", "Pengadaan / Lelang"],
-  umum_pidana: ["Pelaporan Tindak Pidana", "Penipuan / Penggelapan", "ITE", "Prosedural Umum"]
+  perdata: [
+    "Pertanahan & Sengketa Tanah",
+    "Perjanjian / Wanprestasi",
+    "Utang-Piutang & Jaminan",
+    "Keluarga & Waris",
+    "Perdata Lainnya"
+  ],
+  tun: [
+    "Keputusan / SK Pejabat",
+    "Perizinan & Pelayanan Publik",
+    "Kepegawaian ASN",
+    "Pengadaan / Lelang"
+  ],
+  umum_pidana: [
+    "Pelaporan Tindak Pidana",
+    "Penipuan / Penggelapan",
+    "ITE",
+    "Prosedural Umum"
+  ]
 };
-const LABEL_KATEGORI = { perdata: "Perdata", tun: "TUN", umum_pidana: "Umum & Pidana" };
+const LABEL_KATEGORI = {
+  perdata: "Perdata",
+  tun: "TUN",
+  umum_pidana: "Umum & Pidana"
+};
 
 const CACHE_TTL = 30 * 60 * 1000;
 function getCache(key) {
@@ -49,14 +69,20 @@ function getCache(key) {
     if (!raw) return null;
     const p = JSON.parse(raw);
     return Date.now() - p.time > CACHE_TTL ? null : p.data;
-  } catch { return null; }
+  } catch {
+    return null;
+  }
 }
 function setCache(key, data) {
-  try { sessionStorage.setItem(key, JSON.stringify({ time: Date.now(), data })); } catch {}
+  try {
+    sessionStorage.setItem(key, JSON.stringify({ time: Date.now(), data }));
+  } catch {}
 }
 
 function esc(str = "") {
-  return String(str).replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+  return String(str).replace(/[&<>"']/g, (m) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }[m]));
 }
 function namaInisial(nama = "Warga") {
   const parts = nama.trim().split(/\s+/);
@@ -77,6 +103,7 @@ function showToast(el, msg, isError = false) {
   el.classList.remove("hidden");
 }
 
+// Subkategori bertingkat
 const kategoriEl = document.getElementById("kategoriUtama");
 const subKategoriEl = document.getElementById("subKategori");
 function syncSubkategori() {
@@ -86,6 +113,7 @@ function syncSubkategori() {
 kategoriEl.addEventListener("change", syncSubkategori);
 syncSubkategori();
 
+// Hook notifikasi email opsional
 async function notifyEmailWebhook(payload) {
   if (!EMAIL_WEBHOOK_URL) return;
   try {
@@ -99,6 +127,7 @@ async function notifyEmailWebhook(payload) {
   }
 }
 
+// Kirim Pertanyaan
 const formPertanyaan = document.getElementById("formPertanyaan");
 const statusFormTanya = document.getElementById("statusFormTanya");
 formPertanyaan.addEventListener("submit", async (e) => {
@@ -120,8 +149,13 @@ formPertanyaan.addEventListener("submit", async (e) => {
   btn.disabled = true;
   try {
     await addDoc(collection(db, "antrean_pertanyaan"), {
-      namaAsli, noHpWa, kategoriUtama, subKategori, pertanyaan,
-      status: "menunggu", dibuatAt: serverTimestamp()
+      namaAsli,
+      noHpWa,
+      kategoriUtama,
+      subKategori,
+      pertanyaan,
+      status: "menunggu",
+      dibuatAt: serverTimestamp()
     });
     await notifyEmailWebhook({
       nama: namaInisial(namaAsli),
@@ -140,11 +174,12 @@ formPertanyaan.addEventListener("submit", async (e) => {
   }
 });
 
+// Arsip Konsultasi
 const listArsip = document.getElementById("listArsip");
 const filterKategoriArsip = document.getElementById("filterKategoriArsip");
 async function loadArsip(force = false) {
   const kat = filterKategoriArsip.value;
-  const cacheKey = `arsip_v4_${kat}`;
+  const cacheKey = `arsip_v5_${kat}`;
   if (!force) {
     const cached = getCache(cacheKey);
     if (cached) return renderArsip(cached);
@@ -163,10 +198,15 @@ async function loadArsip(force = false) {
   }
 }
 function renderArsip(items) {
-  if (!items.length) return (listArsip.innerHTML = `<p class="muted">Belum ada konsultasi terbit.</p>`);
+  if (!items.length) {
+    listArsip.innerHTML = `<p class="muted">Belum ada konsultasi terbit.</p>`;
+    return;
+  }
   listArsip.innerHTML = items.map((item) => {
-    const waktu = [formatWaktu(item.dibuatAt) && `Diajukan ${formatWaktu(item.dibuatAt)}`, formatWaktu(item.dijawabAt) && `Dijawab ${formatWaktu(item.dijawabAt)}`]
-      .filter(Boolean).join(" • ");
+    const waktu = [
+      formatWaktu(item.dibuatAt) && `Diajukan ${formatWaktu(item.dibuatAt)}`,
+      formatWaktu(item.dijawabAt) && `Dijawab ${formatWaktu(item.dijawabAt)}`
+    ].filter(Boolean).join(" • ");
     return `
       <article class="item">
         <div class="item-meta">
@@ -189,9 +229,10 @@ function renderArsip(items) {
 filterKategoriArsip.addEventListener("change", () => loadArsip(false));
 document.getElementById("btnRefreshArsip").addEventListener("click", () => loadArsip(true));
 
+// Agenda & Liputan
 const listKoran = document.getElementById("listKoran");
 async function loadKoran(force = false) {
-  const cacheKey = "koran_v4_6";
+  const cacheKey = "koran_v5_6";
   if (!force) {
     const cached = getCache(cacheKey);
     if (cached) return renderKoran(cached);
@@ -208,7 +249,10 @@ async function loadKoran(force = false) {
   }
 }
 function renderKoran(items) {
-  if (!items.length) return (listKoran.innerHTML = `<p class="muted">Belum ada agenda terbit.</p>`);
+  if (!items.length) {
+    listKoran.innerHTML = `<p class="muted">Belum ada agenda terbit.</p>`;
+    return;
+  }
   listKoran.innerHTML = items.map((n) => `
     <article class="news">
       ${n.fotoUrls?.[0] ? `<img src="${esc(n.fotoUrls[0])}" alt="${esc(n.judul)}" loading="lazy" />` : ""}
@@ -226,6 +270,7 @@ function renderKoran(items) {
 }
 document.getElementById("btnRefreshKoran").addEventListener("click", () => loadKoran(true));
 
+// Auth Admin
 const modalLogin = document.getElementById("modalLogin");
 const panelAdmin = document.getElementById("panelAdmin");
 document.getElementById("btnOpenAdmin").addEventListener("click", () => modalLogin.classList.remove("hidden"));
@@ -236,7 +281,11 @@ document.getElementById("formLoginAdmin").addEventListener("submit", async (e) =
   const errEl = document.getElementById("loginError");
   errEl.classList.add("hidden");
   try {
-    await signInWithEmailAndPassword(auth, document.getElementById("loginEmail").value.trim(), document.getElementById("loginPassword").value);
+    await signInWithEmailAndPassword(
+      auth,
+      document.getElementById("loginEmail").value.trim(),
+      document.getElementById("loginPassword").value
+    );
     modalLogin.classList.add("hidden");
   } catch {
     showToast(errEl, "Email atau kata sandi tidak sesuai.", true);
@@ -254,6 +303,7 @@ onAuthStateChanged(auth, (user) => {
   }
 });
 
+// Tabs Admin
 document.querySelectorAll(".tab").forEach((btn) => {
   btn.addEventListener("click", () => {
     document.querySelectorAll(".tab").forEach((b) => b.classList.remove("active"));
@@ -263,6 +313,7 @@ document.querySelectorAll(".tab").forEach((btn) => {
   });
 });
 
+// Antrean Admin
 const listAntrean = document.getElementById("listAntrean");
 const badgeAntrean = document.getElementById("badgeAntrean");
 document.getElementById("btnMuatAntrean").addEventListener("click", loadAntrean);
@@ -272,7 +323,10 @@ async function loadAntrean() {
   try {
     const snap = await getDocs(query(collection(db, "antrean_pertanyaan"), orderBy("dibuatAt", "desc"), limit(20)));
     badgeAntrean.textContent = String(snap.size);
-    if (snap.empty) return (listAntrean.innerHTML = `<p class="muted">Tidak ada pertanyaan baru.</p>`);
+    if (snap.empty) {
+      listAntrean.innerHTML = `<p class="muted">Tidak ada pertanyaan baru.</p>`;
+      return;
+    }
 
     const docsMap = new Map(snap.docs.map((d) => [d.id, d.data()]));
     listAntrean.innerHTML = snap.docs.map((d) => {
@@ -309,12 +363,17 @@ async function loadAntrean() {
         if (jawaban.length < 5) return alert("Jawaban terlalu singkat.");
         await addDoc(collection(db, "pertanyaan_publik"), {
           namaTampil: namaInisial(item.namaAsli),
-          kategoriUtama: item.kategoriUtama, subKategori: item.subKategori,
-          pertanyaan: item.pertanyaan, jawaban, status: "terjawab", penjawabInisial,
-          dibuatAt: item.dibuatAt || serverTimestamp(), dijawabAt: serverTimestamp()
+          kategoriUtama: item.kategoriUtama,
+          subKategori: item.subKategori,
+          pertanyaan: item.pertanyaan,
+          jawaban,
+          status: "terjawab",
+          penjawabInisial,
+          dibuatAt: item.dibuatAt || serverTimestamp(),
+          dijawabAt: serverTimestamp()
         });
         await deleteDoc(doc(db, "antrean_pertanyaan", id));
-        sessionStorage.removeItem("arsip_v4_semua");
+        sessionStorage.removeItem("arsip_v5_semua");
         await loadAntrean();
         await loadArsip(true);
       });
@@ -329,6 +388,7 @@ async function loadAntrean() {
   }
 }
 
+// Publikasi Agenda
 const formKoranAdmin = document.getElementById("formKoranAdmin");
 const statusFormKoran = document.getElementById("statusFormKoran");
 formKoranAdmin.addEventListener("submit", async (e) => {
@@ -344,11 +404,12 @@ formKoranAdmin.addEventListener("submit", async (e) => {
       deskripsi: document.getElementById("koranDeskripsi").value.trim(),
       fotoUrls: fotoUrl ? [fotoUrl] : [],
       dipublikasikan: document.getElementById("koranPublikasikan").checked,
-      dibuatAt: serverTimestamp(), diperbaruiAt: serverTimestamp()
+      dibuatAt: serverTimestamp(),
+      diperbaruiAt: serverTimestamp()
     });
     formKoranAdmin.reset();
     document.getElementById("koranLokasi").value = "Kota Padang";
-    sessionStorage.removeItem("koran_v4_6");
+    sessionStorage.removeItem("koran_v5_6");
     showToast(statusFormKoran, "Agenda tersimpan.");
     loadKoran(true);
   } catch (err) {
