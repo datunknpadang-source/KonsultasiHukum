@@ -6,12 +6,12 @@
   <title>Konsultasi Hukum Online Datun KN Padang</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <header class="site-header">
-    <div class="container header-inner">
+  <header class="topbar">
+    <div class="container topbar-inner">
       <a href="#top" class="brand">
         <img
           src="logo-datun.png"
@@ -21,15 +21,15 @@
         />
         <span class="brand-fallback" aria-hidden="true">DTN</span>
         <span class="brand-text">
-          <span class="brand-kicker">Kejaksaan Negeri Padang</span>
-          <span class="brand-title">Konsultasi Hukum Online Datun KN Padang</span>
+          <span class="brand-sub">Kejaksaan Negeri Padang</span>
+          <span class="brand-name">Konsultasi Hukum Online Datun KN Padang</span>
         </span>
       </a>
 
       <nav class="nav" aria-label="Navigasi utama">
-        <a href="#ruang-konsultasi">Tanya Jawab</a>
-        <a href="#agenda">Agenda</a>
-        <button id="btnAuthAction" class="btn-header" type="button">
+        <a href="#ruang-konsultasi">Konsultasi</a>
+        <a href="#agenda-section">Agenda</a>
+        <button id="btnAuthAction" class="btn-line" type="button">
           <span id="authIconWrap" aria-hidden="true">
             <svg class="ico" viewBox="0 0 24 24"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
           </span>
@@ -40,64 +40,67 @@
   </header>
 
   <main id="top" class="container">
-    <!-- Hero Cerah & Ringkas -->
     <section class="hero">
-      <div class="hero-grid">
+      <div class="hero-split">
         <div class="hero-copy">
-          <span class="badge-maroon">Datun KN Padang • Ngobrol Hukum</span>
+          <p class="kicker">Bidang Perdata dan Tata Usaha Negara</p>
           <h1>Konsultasi Hukum Online Datun KN Padang</h1>
-          <p class="hero-lead">
-            Bingung soal tanah, kontrak, utang-piutang, atau urusan instansi? Tulis saja di sini—santai, jelas, dan bisa dipantau status jawabannya.
+          <p class="lead">
+            Layanan konsultasi awal bagi masyarakat Kota Padang. Fokus utama pada bidang Perdata, serta terbuka untuk pertanyaan Tata Usaha Negara dan Umum/Pidana.
           </p>
           <div class="hero-actions">
-            <a href="#ruang-konsultasi" class="btn-primary">Tanya Sekarang</a>
-            <a href="#agenda" class="btn-soft">Lihat Agenda</a>
+            <a href="#ruang-konsultasi" class="btn-primary">Ajukan Pertanyaan</a>
+            <a href="#agenda-section" class="btn-ghost">Lihat Agenda</a>
           </div>
         </div>
 
-        <div class="hero-art" aria-hidden="true">
-          <svg class="vec-scene" viewBox="0 0 340 260" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <circle cx="170" cy="130" r="110" fill="#F8E7EA" class="vec-pulse" />
-            <g class="vec-float-slow">
-              <rect x="44" y="64" width="104" height="130" rx="18" fill="#FFFFFF" stroke="#7A2438" stroke-opacity="0.22" stroke-width="1.5" />
-              <rect x="62" y="88" width="48" height="7" rx="3.5" fill="#D4A34A" />
-              <line x1="62" y1="110" x2="128" y2="110" stroke="#7A2438" stroke-opacity="0.22" stroke-width="4" stroke-linecap="round" />
-              <line x1="62" y1="128" x2="118" y2="128" stroke="#7A2438" stroke-opacity="0.16" stroke-width="4" stroke-linecap="round" />
-              <circle cx="122" cy="164" r="12" fill="#1D70E8" fill-opacity="0.14" />
-              <path d="M117 164l3.5 3.5L128 159" stroke="#1D70E8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
-            </g>
-            <g class="vec-float">
-              <path d="M236 56l11 20h-22l11-20z" fill="#D4A34A" />
-              <path d="M236 78v118" stroke="#7A2438" stroke-width="5.5" stroke-linecap="round" />
-              <rect x="198" y="192" width="76" height="9" rx="4.5" fill="#7A2438" />
-              <path d="M172 106h128" stroke="#D4A34A" stroke-width="4.5" stroke-linecap="round" />
-              <circle cx="236" cy="106" r="9" fill="#7A2438" />
-              <path d="M184 106l-18 40h36l-18-40z" fill="#FFF8F9" stroke="#7A2438" stroke-width="2.4" />
-              <path d="M162 150c8 10 34 10 42 0" stroke="#7A2438" stroke-width="3.2" stroke-linecap="round" />
-              <path d="M288 106l-18 40h36l-18-40z" fill="#FFF8F9" stroke="#7A2438" stroke-width="2.4" />
-              <path d="M266 150c8 10 34 10 42 0" stroke="#7A2438" stroke-width="3.2" stroke-linecap="round" />
-            </g>
-          </svg>
+        <div class="hero-visual" aria-label="Emblem Datun KN Padang">
+          <img
+            src="logo-datun.png"
+            alt="Logo Datun KN Padang"
+            class="hero-emblem-img"
+            onerror="this.style.display='none'; this.nextElementSibling.style.display='grid';"
+          />
+          <div class="hero-emblem-fallback" aria-hidden="true">
+            <svg viewBox="0 0 320 320" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="160" cy="160" r="142" fill="url(#haloGrad)" />
+              <circle cx="160" cy="160" r="116" stroke="#C4933F" stroke-opacity="0.32" stroke-width="1.5" stroke-dasharray="6 8" />
+              <circle cx="160" cy="160" r="96" fill="#FFFDF9" fill-opacity="0.68" stroke="#8F3B52" stroke-opacity="0.2" stroke-width="1.5" />
+              <path d="M160 70L173 95H147L160 70Z" fill="#C4933F" />
+              <path d="M160 97V224" stroke="#8F3B52" stroke-width="6.5" stroke-linecap="round" />
+              <rect x="116" y="220" width="88" height="10" rx="5" fill="#8F3B52" />
+              <rect x="102" y="232" width="116" height="8" rx="4" fill="#C4933F" fill-opacity="0.85" />
+              <path d="M84 126H236" stroke="#C4933F" stroke-width="5.5" stroke-linecap="round" />
+              <circle cx="160" cy="126" r="11" fill="#8F3B52" />
+              <circle cx="160" cy="126" r="4.5" fill="#F6E5BE" />
+              <path d="M96 126L74 176H118L96 126Z" stroke="#8F3B52" stroke-width="3" fill="#F6EAEE" fill-opacity="0.65" />
+              <path d="M70 179C79 193 113 193 122 179" stroke="#8F3B52" stroke-width="4" stroke-linecap="round" />
+              <path d="M224 126L202 176H246L224 126Z" stroke="#8F3B52" stroke-width="3" fill="#F6EAEE" fill-opacity="0.65" />
+              <path d="M198 179C207 193 241 193 250 179" stroke="#8F3B52" stroke-width="4" stroke-linecap="round" />
+              <defs>
+                <radialGradient id="haloGrad" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(160 160) rotate(90) scale(142)">
+                  <stop offset="0%" stop-color="#C4933F" stop-opacity="0.22" />
+                  <stop offset="58%" stop-color="#8F3B52" stop-opacity="0.09" />
+                  <stop offset="100%" stop-color="#FAF8F5" stop-opacity="0" />
+                </radialGradient>
+              </defs>
+            </svg>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- Ruang Konsultasi 2 Kolom -->
     <section id="ruang-konsultasi" class="section">
       <div class="consult-two-col">
-        <!-- Kolom 1: Form Pertanyaan -->
-        <div class="col-form">
+        <div>
           <div class="section-head">
-            <div>
-              <p class="eyebrow">Mulai di Sini</p>
-              <h2>Ada Persoalan Hukum yang Ingin Anda Tanyakan?</h2>
-            </div>
+            <h2>Ajukan Pertanyaan</h2>
           </div>
 
           <form id="formPertanyaan" class="card form-grid" novalidate>
             <div class="field">
               <label for="namaAsli">Nama</label>
-              <input type="text" id="namaAsli" required minlength="2" maxlength="80" placeholder="Nama atau panggilan" />
+              <input type="text" id="namaAsli" required minlength="2" maxlength="80" placeholder="Nama lengkap atau panggilan" />
             </div>
 
             <div class="field">
@@ -106,7 +109,7 @@
             </div>
 
             <div class="field">
-              <label for="kategoriUtama">Topik</label>
+              <label for="kategoriUtama">Kategori</label>
               <select id="kategoriUtama" required>
                 <option value="perdata" selected>Perdata</option>
                 <option value="tun">Tata Usaha Negara</option>
@@ -115,58 +118,48 @@
             </div>
 
             <div class="field">
-              <label for="subKategori">Rincian Topik</label>
+              <label for="subKategori">Subkategori</label>
               <select id="subKategori" required></select>
             </div>
 
             <div class="field full">
-              <label for="pertanyaan">Pertanyaan kamu</label>
-              <textarea id="pertanyaan" rows="4" required minlength="10" maxlength="2000" placeholder="Ceritakan singkat duduk perkaranya..."></textarea>
+              <label for="pertanyaan">Pertanyaan</label>
+              <textarea id="pertanyaan" rows="4" required minlength="10" maxlength="2000" placeholder="Tuliskan pertanyaan Anda secara ringkas."></textarea>
             </div>
 
             <input type="text" id="websiteTrap" class="hp-field" tabindex="-1" autocomplete="off" aria-hidden="true" />
 
             <div class="field full form-foot">
-              <button type="submit" id="btnKirimTanya" class="btn-primary">
-                <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
-                Kirim Pertanyaan
-              </button>
+              <button type="submit" id="btnKirimTanya" class="btn-primary">Kirim Pertanyaan</button>
             </div>
           </form>
           <div id="statusFormTanya" class="toast hidden" role="status"></div>
         </div>
 
-        <!-- Kolom 2: Tanya Jawab Terverifikasi + Belum Dijawab -->
-        <div class="col-feed">
+        <div>
           <div class="section-head">
-            <div>
-              <p class="eyebrow">Pantauan Langsung</p>
-              <h2>Tanya Jawab Terverifikasi</h2>
-            </div>
+            <h2>Tanya Jawab</h2>
             <div class="toolbar">
-              <select id="filterKategoriArsip" aria-label="Filter topik">
+              <select id="filterKategoriArsip" aria-label="Filter kategori">
                 <option value="semua">Semua</option>
                 <option value="perdata">Perdata</option>
                 <option value="tun">TUN</option>
                 <option value="umum_pidana">Umum &amp; Pidana</option>
               </select>
-              <button id="btnRefreshArsip" class="btn-soft" type="button">Segarkan</button>
+              <button id="btnRefreshArsip" class="btn-ghost" type="button">Muat Ulang</button>
             </div>
           </div>
-
           <div id="listFeedKonsultasi" class="stack">
-            <p class="muted">Memuat pertanyaan...</p>
+            <p class="muted">Memuat konsultasi...</p>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Panel Admin -->
     <section id="panelAdmin" class="section hidden">
       <div class="card admin-box">
         <div class="section-head">
           <div>
-            <p class="eyebrow">Kelola Layanan</p>
             <h2>Panel Admin</h2>
             <p id="adminInfoText" class="muted"></p>
           </div>
@@ -174,17 +167,17 @@
 
         <div class="tabs">
           <button class="tab active" data-tab="tabAntrean" type="button">
-            Antrean Jawab <span id="badgeAntrean" class="count-pill">0</span>
+            Antrean <span id="badgeAntrean" class="count-pill">0</span>
           </button>
           <button class="tab" data-tab="tabKoranAdmin" type="button">Publikasi Agenda</button>
         </div>
 
         <div id="tabAntrean" class="tab-panel">
           <div class="toolbar mb-16">
-            <button id="btnMuatAntrean" class="btn-soft" type="button">Cek Antrean</button>
+            <button id="btnMuatAntrean" class="btn-ghost" type="button">Cek Antrean</button>
           </div>
           <div id="listAntrean" class="stack">
-            <p class="muted">Klik "Cek Antrean" untuk memuat pertanyaan masuk.</p>
+            <p class="muted">Klik "Cek Antrean" untuk melihat pertanyaan masuk.</p>
           </div>
         </div>
 
@@ -237,14 +230,10 @@
       </div>
     </section>
 
-    <!-- Agenda -->
-    <section id="agenda" class="section">
+    <section id="agenda-section" class="section">
       <div class="section-head">
-        <div>
-          <p class="eyebrow">Kegiatan Terbaru</p>
-          <h2>Agenda &amp; Liputan</h2>
-        </div>
-        <button id="btnRefreshKoran" class="btn-soft" type="button">Segarkan</button>
+        <h2>Agenda &amp; Liputan</h2>
+        <button id="btnRefreshKoran" class="btn-ghost" type="button">Muat Ulang</button>
       </div>
       <div id="listKoran" class="grid-news">
         <p class="muted">Memuat agenda...</p>
@@ -252,17 +241,13 @@
     </section>
   </main>
 
-  <footer class="site-footer">
+  <footer class="footer">
     <div class="container footer-inner">
-      <div>
-        <strong>Konsultasi Hukum Online Datun KN Padang</strong>
-        <p>Bidang Perdata dan Tata Usaha Negara • Kejaksaan Negeri Padang</p>
-      </div>
-      <span class="footer-note">Layanan Informasi Hukum Kota Padang</span>
+      <span>Konsultasi Hukum Online Datun KN Padang</span>
+      <span>Kejaksaan Negeri Padang</span>
     </div>
   </footer>
 
-  <!-- Modal Login -->
   <div id="modalLogin" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
     <div class="modal-card">
       <div class="modal-head">
