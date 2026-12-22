@@ -36,7 +36,6 @@
   </header>
 
   <main id="top" class="container">
-    <!-- Hero Sejajar Kiri-Kanan -->
     <section class="hero">
       <div class="hero-split">
         <div class="hero-copy">
@@ -51,27 +50,42 @@
           </div>
         </div>
 
-        <div class="hero-visual" aria-label="Ilustrasi Konsultasi Hukum Datun">
+        <div class="hero-visual" aria-label="Emblem Datun KN Padang">
           <img
-            src="ilustrasi-datun.svg"
-            alt="Ilustrasi Konsultasi Hukum Datun KN Padang"
-            onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+            src="logo-datun.png"
+            alt="Logo Datun KN Padang"
+            class="hero-emblem-img"
+            onerror="this.style.display='none'; this.nextElementSibling.style.display='grid';"
           />
-          <div class="visual-fallback">
-            <svg viewBox="0 0 280 220" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Timbangan keadilan">
-              <circle cx="140" cy="112" r="82" fill="#F5E6EA" />
-              <path d="M140 44V174M98 174H182" stroke="#8F3B52" stroke-width="5" stroke-linecap="round" />
-              <path d="M84 82H196" stroke="#C4933F" stroke-width="4.5" stroke-linecap="round" />
-              <path d="M84 82L64 126H104L84 82Z" stroke="#8F3B52" stroke-width="3.5" stroke-linejoin="round" fill="#FFFDF9" />
-              <path d="M196 82L176 126H216L196 82Z" stroke="#8F3B52" stroke-width="3.5" stroke-linejoin="round" fill="#FFFDF9" />
-              <circle cx="140" cy="82" r="7" fill="#C4933F" />
+          <div class="hero-emblem-fallback" aria-hidden="true">
+            <svg viewBox="0 0 320 320" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="160" cy="160" r="142" fill="url(#haloGrad)" />
+              <circle cx="160" cy="160" r="116" stroke="#C4933F" stroke-opacity="0.32" stroke-width="1.5" stroke-dasharray="6 8" />
+              <circle cx="160" cy="160" r="96" fill="#FFFDF9" fill-opacity="0.68" stroke="#8F3B52" stroke-opacity="0.2" stroke-width="1.5" />
+              <path d="M160 70L173 95H147L160 70Z" fill="#C4933F" />
+              <path d="M160 97V224" stroke="#8F3B52" stroke-width="6.5" stroke-linecap="round" />
+              <rect x="116" y="220" width="88" height="10" rx="5" fill="#8F3B52" />
+              <rect x="102" y="232" width="116" height="8" rx="4" fill="#C4933F" fill-opacity="0.85" />
+              <path d="M84 126H236" stroke="#C4933F" stroke-width="5.5" stroke-linecap="round" />
+              <circle cx="160" cy="126" r="11" fill="#8F3B52" />
+              <circle cx="160" cy="126" r="4.5" fill="#F6E5BE" />
+              <path d="M96 126L74 176H118L96 126Z" stroke="#8F3B52" stroke-width="3" fill="#F6EAEE" fill-opacity="0.65" />
+              <path d="M70 179C79 193 113 193 122 179" stroke="#8F3B52" stroke-width="4" stroke-linecap="round" />
+              <path d="M224 126L202 176H246L224 126Z" stroke="#8F3B52" stroke-width="3" fill="#F6EAEE" fill-opacity="0.65" />
+              <path d="M198 179C207 193 241 193 250 179" stroke="#8F3B52" stroke-width="4" stroke-linecap="round" />
+              <defs>
+                <radialGradient id="haloGrad" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(160 160) rotate(90) scale(142)">
+                  <stop offset="0%" stop-color="#C4933F" stop-opacity="0.22" />
+                  <stop offset="58%" stop-color="#8F3B52" stop-opacity="0.09" />
+                  <stop offset="100%" stop-color="#FAF8F5" stop-opacity="0" />
+                </radialGradient>
+              </defs>
             </svg>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Form Pertanyaan -->
     <section id="form-section" class="section">
       <div class="section-head">
         <h2>Ajukan Pertanyaan</h2>
@@ -116,7 +130,6 @@
       <div id="statusFormTanya" class="toast hidden" role="status"></div>
     </section>
 
-    <!-- Arsip Konsultasi -->
     <section id="arsip-section" class="section">
       <div class="section-head">
         <h2>Arsip Konsultasi</h2>
@@ -135,7 +148,6 @@
       </div>
     </section>
 
-    <!-- Agenda & Liputan -->
     <section id="liputan-section" class="section">
       <div class="section-head">
         <h2>Agenda &amp; Liputan</h2>
@@ -146,7 +158,6 @@
       </div>
     </section>
 
-    <!-- Panel Admin -->
     <section id="panelAdmin" class="section hidden">
       <div class="card admin-box">
         <div class="section-head">
@@ -168,90 +179,4 @@
           <div class="toolbar mb-16">
             <button id="btnMuatAntrean" class="btn-ghost" type="button">Cek Antrean</button>
           </div>
-          <div id="listAntrean" class="stack">
-            <p class="muted">Klik "Cek Antrean" untuk melihat pertanyaan masuk.</p>
-          </div>
-        </div>
-
-        <div id="tabKoranAdmin" class="tab-panel hidden">
-          <form id="formKoranAdmin" class="form-grid">
-            <div class="field full">
-              <label for="koranJudul">Judul</label>
-              <input type="text" id="koranJudul" required maxlength="150" />
-            </div>
-            <div class="field">
-              <label for="koranJenis">Jenis Kegiatan</label>
-              <select id="koranJenis" required>
-                <option value="pendampingan_hukum">Pendampingan Hukum</option>
-                <option value="pertimbangan_hukum">Pertimbangan Hukum</option>
-                <option value="pelayanan_hukum">Pelayanan Hukum</option>
-                <option value="sosialisasi">Sosialisasi</option>
-                <option value="bantuan_hukum">Bantuan Hukum</option>
-              </select>
-            </div>
-            <div class="field">
-              <label for="koranTanggal">Tanggal</label>
-              <input type="date" id="koranTanggal" required />
-            </div>
-            <div class="field">
-              <label for="koranLokasi">Lokasi</label>
-              <input type="text" id="koranLokasi" required value="Kota Padang" />
-            </div>
-            <div class="field">
-              <label for="koranFotoUrl">URL Foto</label>
-              <input type="url" id="koranFotoUrl" placeholder="https://..." />
-            </div>
-            <div class="field full">
-              <label for="koranRingkasan">Ringkasan</label>
-              <input type="text" id="koranRingkasan" required maxlength="240" />
-            </div>
-            <div class="field full">
-              <label for="koranDeskripsi">Uraian</label>
-              <textarea id="koranDeskripsi" rows="4" required></textarea>
-            </div>
-            <div class="field full form-foot">
-              <label class="check">
-                <input type="checkbox" id="koranPublikasikan" checked />
-                Tayangkan
-              </label>
-              <button type="submit" class="btn-primary">Simpan</button>
-            </div>
-          </form>
-          <div id="statusFormKoran" class="toast hidden" role="status"></div>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <footer class="footer">
-    <div class="container footer-inner">
-      <span>Konsultasi Hukum Online Datun KN Padang</span>
-      <span>Kejaksaan Negeri Padang</span>
-    </div>
-  </footer>
-
-  <!-- Modal Login Admin -->
-  <div id="modalLogin" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
-    <div class="modal-card">
-      <div class="modal-head">
-        <h3 id="loginTitle">Login Admin</h3>
-        <button id="btnCloseModal" class="close-btn" type="button" aria-label="Tutup">&times;</button>
-      </div>
-      <form id="formLoginAdmin">
-        <div class="field mb-12">
-          <label for="loginEmail">Email</label>
-          <input type="email" id="loginEmail" required />
-        </div>
-        <div class="field mb-12">
-          <label for="loginPassword">Kata Sandi</label>
-          <input type="password" id="loginPassword" required />
-        </div>
-        <div id="loginError" class="toast toast-error hidden mb-12"></div>
-        <button type="submit" class="btn-primary full-w">Masuk</button>
-      </form>
-    </div>
-  </div>
-
-  <script type="module" src="app.js"></script>
-</body>
-</html>
+          <div id
