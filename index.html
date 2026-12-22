@@ -35,7 +35,9 @@
   </header>
 
   <main class="container">
-    <section class="hero">
+<section class="hero">
+  <div class="hero-split">
+    <div class="hero-copy">
       <p class="kicker">Bidang Perdata dan Tata Usaha Negara</p>
       <h1>Konsultasi Hukum Online Datun KN Padang</h1>
       <p class="lead">
@@ -45,44 +47,28 @@
         <a href="#form-section" class="btn-primary">Ajukan Pertanyaan</a>
         <a href="#arsip-section" class="btn-ghost">Lihat Jawaban</a>
       </div>
-    </section>
+    </div>
 
-    <section id="form-section" class="section">
-      <div class="section-head">
-        <h2>Ajukan Pertanyaan</h2>
+    <div class="hero-visual" aria-label="Ilustrasi Konsultasi Hukum Datun">
+      <img
+        src="ilustrasi-datun.svg"
+        alt="Ilustrasi Konsultasi Hukum Datun KN Padang"
+        onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+      />
+      <div class="visual-placeholder">
+        <!-- SVG vektor ringan (0 KB eksternal, tetap hemat kuota) -->
+        <svg viewBox="0 0 280 220" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Timbangan dan dokumen hukum">
+          <circle cx="140" cy="110" r="84" fill="#F6EAEB" />
+          <path d="M140 44V172M96 172H184" stroke="#8F3B52" stroke-width="5" stroke-linecap="round" />
+          <path d="M84 84H196" stroke="#C4933F" stroke-width="4.5" stroke-linecap="round" />
+          <path d="M84 84L64 126H104L84 84Z" stroke="#8F3B52" stroke-width="3.5" stroke-linejoin="round" fill="#FFFDF9" />
+          <path d="M196 84L176 126H216L196 84Z" stroke="#8F3B52" stroke-width="3.5" stroke-linejoin="round" fill="#FFFDF9" />
+          <circle cx="140" cy="84" r="7" fill="#C4933F" />
+        </svg>
       </div>
-      <form id="formPertanyaan" class="card form-grid" novalidate>
-        <div class="field">
-          <label for="namaAsli">Nama</label>
-          <input type="text" id="namaAsli" required minlength="2" maxlength="80" placeholder="Nama lengkap atau panggilan" />
-        </div>
-        <div class="field">
-          <label for="noHpWa">Nomor HP / WhatsApp</label>
-          <input type="tel" id="noHpWa" maxlength="20" placeholder="08xxxxxxxxxx" />
-        </div>
-        <div class="field">
-          <label for="kategoriUtama">Kategori</label>
-          <select id="kategoriUtama" required>
-            <option value="perdata" selected>Perdata</option>
-            <option value="tun">Tata Usaha Negara</option>
-            <option value="umum_pidana">Umum &amp; Pidana</option>
-          </select>
-        </div>
-        <div class="field">
-          <label for="subKategori">Subkategori</label>
-          <select id="subKategori" required></select>
-        </div>
-        <div class="field full">
-          <label for="pertanyaan">Pertanyaan</label>
-          <textarea id="pertanyaan" rows="4" required minlength="10" maxlength="2000" placeholder="Tuliskan pertanyaan Anda secara ringkas."></textarea>
-        </div>
-        <input type="text" id="websiteTrap" class="hp-field" tabindex="-1" autocomplete="off" aria-hidden="true" />
-        <div class="field full form-foot">
-          <button type="submit" id="btnKirimTanya" class="btn-primary">Kirim Pertanyaan</button>
-        </div>
-      </form>
-      <div id="statusFormTanya" class="toast hidden" role="status"></div>
-    </section>
+    </div>
+  </div>
+</section>
 
     <section id="arsip-section" class="section">
       <div class="section-head">
