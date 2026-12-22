@@ -37,6 +37,12 @@ const db = getFirestore(app);
 
 let currentUser = null;
 
+// Efek cahaya mengikuti kursor
+document.addEventListener("pointermove", (e) => {
+  document.documentElement.style.setProperty("--mx", `${e.clientX}px`);
+  document.documentElement.style.setProperty("--my", `${e.clientY}px`);
+}, { passive: true });
+
 const SUBKATEGORI = {
   perdata: ["Pertanahan & Sengketa Tanah", "Perjanjian / Wanprestasi", "Utang-Piutang & Jaminan", "Keluarga & Waris", "Perdata Lainnya"],
   tun: ["Keputusan / SK Pejabat", "Perizinan & Pelayanan Publik", "Kepegawaian ASN", "Pengadaan / Lelang"],
@@ -81,6 +87,25 @@ function showToast(el, msg, isError = false) {
   el.classList.remove("hidden");
 }
 
+function safeUrl(url = "") {
+  try {
+    const u = new URL(url.trim());
+    return (u.protocol === "https:" || u.protocol === "http:") ? u.href : "";
+  } catch { return ""; }
+}
+function getInstagramEmbedUrl(url = "") {
+  const clean = safeUrl(url);
+  const m = clean.match(/instagram\.com\/(?:p|reel|tv)\/([A-Za-z0-9_-]+)/i);
+  return m ? `https://www.instagram.com/p/${m[1]}/embed` : "";
+}
+function detectMediaLabel(url = "", tipe = "") {
+  const lower = url.toLowerCase();
+  if (tipe === "instagram" || lower.includes("instagram.com")) return "Instagram";
+  if (lower.includes("tempo.co")) return "Tempo";
+  if (lower.includes("kompas.com")) return "Kompas";
+  return (tipe || "agenda").replace(/_/g, " ");
+}
+
 function badgeStatus(isAnswered) {
   if (isAnswered) {
     return `
@@ -104,14 +129,21 @@ function badgeStatus(isAnswered) {
   `;
 }
 
-function updateStats(items) {
-  const terjawab = items.filter((i) => i.status === "terjawab" && Boolean(i.jawaban)).length;
-  const menunggu = items.length - terjawab;
-  document.getElementById("statTotal").textContent = String(items.length);
-  document.getElementById("statTerjawab").textContent = String(terjawab);
-  document.getElementById("statMenunggu").textContent = String(menunggu);
+// PopUp Konsultasi
+const modalKonsultasi = document.getElementById("modalKonsultasi");
+function openConsultModal() {
+  document.getElementById("statusFormTanya").classList.add("hidden");
+  modalKonsultasi.classList.remove("hidden");
+  document.getElementById("namaAsli").focus();
 }
+function closeConsultModal() { modalKonsultasi.classList.add("hidden"); }
+["btnOpenConsultTop", "btnOpenConsultHero", "btnOpenConsultInline", "btnFloatingConsult"].forEach((id) => {
+  document.getElementById(id).addEventListener("click", openConsultModal);
+});
+document.getElementById("btnCloseConsult").addEventListener("click", closeConsultModal);
+document.getElementById("btnCancelConsult").addEventListener("click", closeConsultModal);
 
+// Subkategori
 const kategoriEl = document.getElementById("kategoriUtama");
 const subKategoriEl = document.getElementById("subKategori");
 function syncSubkategori() {
@@ -129,11 +161,17 @@ async function notifyEmailWebhook(payload) {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload)
     });
-  } catch (err) {
-    console.warn("Notifikasi email gagal:", err);
-  }
+  } catch (err) { console.warn("Notifikasi email gagal:", err); }
 }
 
+function updateStats(items) {
+  const terjawab = items.filter((i) => i.status === "terjawab" && Boolean(i.jawaban)).length;
+  document.getElementById("statTotal").textContent = String(items.length);
+  document.getElementById("statTerjawab").textContent = String(terjawab);
+  document.getElementById("statMenunggu").textContent = String(items.length - terjawab);
+}
+
+// Kirim Pertanyaan
 const formPertanyaan = document.getElementById("formPertanyaan");
 const statusFormTanya = document.getElementById("statusFormTanya");
 formPertanyaan.addEventListener("submit", async (e) => {
@@ -158,50 +196,38 @@ formPertanyaan.addEventListener("submit", async (e) => {
       namaAsli, noHpWa, kategoriUtama, subKategori, pertanyaan,
       status: "menunggu", dibuatAt: serverTimestamp()
     });
-
     await addDoc(collection(db, "pertanyaan_publik"), {
-      antreanId: antreanRef.id,
-      namaTampil: namaInisial(namaAsli),
+      antreanId: antreanRef.id, namaTampil: namaInisial(namaAsli),
       kategoriUtama, subKategori, pertanyaan,
-      jawaban: "",
-      penjawabInisial: "",
-      status: "menunggu",
-      dibuatAt: serverTimestamp(),
-      dijawabAt: null
+      jawaban: "", penjawabInisial: "", status: "menunggu",
+      dibuatAt: serverTimestamp(), dijawabAt: null
     });
-
-    await notifyEmailWebhook({
-      nama: namaInisial(namaAsli),
-      kategori: LABEL_KATEGORI[kategoriUtama] || kategoriUtama,
-      subKategori, pertanyaan
-    });
+    await notifyEmailWebhook({ nama: namaInisial(namaAsli), kategori: LABEL_KATEGORI[kategoriUtama] || kategoriUtama, subKategori, pertanyaan });
 
     formPertanyaan.reset();
     syncSubkategori();
-    showToast(statusFormTanya, "Pertanyaan terkirim.");
-    sessionStorage.removeItem("feed_asn_semua");
+    showToast(statusFormTanya, "Pertanyaan terkirim dan tampil di daftar Tanya Jawab.");
+    sessionStorage.removeItem("feed_pal_semua");
     await loadFeedKonsultasi(true);
     if (currentUser) await loadAntrean();
+    setTimeout(closeConsultModal, 900);
   } catch (err) {
-    console.error(err);
     showToast(statusFormTanya, `Gagal mengirim (${err.code || "cek rules"}).`, true);
   } finally {
     btn.disabled = false;
   }
 });
 
+// Feed Tanya Jawab
 const listFeed = document.getElementById("listFeedKonsultasi");
 const filterKategoriArsip = document.getElementById("filterKategoriArsip");
 
 async function loadFeedKonsultasi(force = false) {
   const kat = filterKategoriArsip.value;
-  const cacheKey = `feed_asn_${kat}`;
+  const cacheKey = `feed_pal_${kat}`;
   if (!force) {
     const cached = getCache(cacheKey);
-    if (cached) {
-      updateStats(cached);
-      return renderFeed(cached);
-    }
+    if (cached) { updateStats(cached); return renderFeed(cached); }
   }
   listFeed.innerHTML = `<p class="muted">Memuat konsultasi...</p>`;
   try {
@@ -219,10 +245,7 @@ async function loadFeedKonsultasi(force = false) {
 }
 
 function renderFeed(items) {
-  if (!items.length) {
-    listFeed.innerHTML = `<p class="muted">Belum ada konsultasi.</p>`;
-    return;
-  }
+  if (!items.length) return (listFeed.innerHTML = `<p class="muted">Belum ada konsultasi.</p>`);
   listFeed.innerHTML = items.map((item) => {
     const isAnswered = item.status === "terjawab" && Boolean(item.jawaban);
     const waktu = [
@@ -265,7 +288,7 @@ function renderFeed(items) {
       if (btn.dataset.antrean) {
         try { await deleteDoc(doc(db, "antrean_pertanyaan", btn.dataset.antrean)); } catch {}
       }
-      sessionStorage.removeItem("feed_asn_semua");
+      sessionStorage.removeItem("feed_pal_semua");
       await loadFeedKonsultasi(true);
       if (currentUser) await loadAntrean();
     });
@@ -275,16 +298,19 @@ function renderFeed(items) {
 filterKategoriArsip.addEventListener("change", () => loadFeedKonsultasi(false));
 document.getElementById("btnRefreshArsip").addEventListener("click", () => loadFeedKonsultasi(true));
 
+// Agenda, Highlight Berita, Tempo/Kompas & Instagram
 const listKoran = document.getElementById("listKoran");
+const highlightBerita = document.getElementById("highlightBerita");
+
 async function loadKoran(force = false) {
-  const cacheKey = "koran_asn_6";
+  const cacheKey = "koran_pal_8";
   if (!force) {
     const cached = getCache(cacheKey);
     if (cached) return renderKoran(cached);
   }
   listKoran.innerHTML = `<p class="muted">Memuat agenda...</p>`;
   try {
-    const q = query(collection(db, "koran_datun"), where("dipublikasikan", "==", true), orderBy("tanggalGiat", "desc"), limit(6));
+    const q = query(collection(db, "koran_datun"), where("dipublikasikan", "==", true), orderBy("tanggalGiat", "desc"), limit(8));
     const snap = await getDocs(q);
     const items = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
     setCache(cacheKey, items);
@@ -293,25 +319,52 @@ async function loadKoran(force = false) {
     listKoran.innerHTML = `<p class="muted">Belum ada agenda terbit.</p>`;
   }
 }
+
 function renderKoran(items) {
-  if (!items.length) return (listKoran.innerHTML = `<p class="muted">Belum ada agenda terbit.</p>`);
-  listKoran.innerHTML = items.map((n) => `
-    <article class="news">
-      ${n.fotoUrls?.[0] ? `<img src="${esc(n.fotoUrls[0])}" alt="${esc(n.judul)}" loading="lazy" />` : ""}
-      <div class="news-body">
-        <div class="item-meta">
-          <span class="chip">${esc((n.jenisGiat || "agenda").replace(/_/g, " "))}</span>
-          <span>${esc(n.tanggalGiat || "")}</span>
+  if (!items.length) {
+    highlightBerita.classList.add("hidden");
+    listKoran.innerHTML = `<p class="muted">Belum ada agenda terbit.</p>`;
+    return;
+  }
+
+  const top = items[0];
+  const topLink = safeUrl(top.linkSumber || "");
+  highlightBerita.classList.remove("hidden");
+  highlightBerita.innerHTML = `
+    ${top.fotoUrls?.[0] ? `<img src="${esc(safeUrl(top.fotoUrls[0]))}" alt="${esc(top.judul)}" loading="lazy" />` : ""}
+    <div>
+      <span class="pill-mini">Highlight • ${esc(detectMediaLabel(topLink, top.sumberTipe))}</span>
+      <h3 class="highlight-title">${esc(top.judul)}</h3>
+      <p class="muted">${esc(top.ringkasan || "")}</p>
+      ${topLink ? `<div class="banner-actions"><a class="btn-primary" href="${esc(topLink)}" target="_blank" rel="noopener noreferrer">Baca Sumber</a></div>` : ""}
+    </div>
+  `;
+
+  listKoran.innerHTML = items.slice(1).map((n) => {
+    const link = safeUrl(n.linkSumber || "");
+    const igEmbed = getInstagramEmbedUrl(link);
+    return `
+      <article class="news">
+        ${igEmbed
+          ? `<div class="ig-embed-wrap"><iframe src="${esc(igEmbed)}" loading="lazy" allowfullscreen></iframe></div>`
+          : (n.fotoUrls?.[0] ? `<img src="${esc(safeUrl(n.fotoUrls[0]))}" alt="${esc(n.judul)}" loading="lazy" />` : "")}
+        <div class="news-body">
+          <div class="item-meta">
+            <span class="chip">${esc(detectMediaLabel(link, n.sumberTipe))}</span>
+            <span>${esc(n.tanggalGiat || "")}</span>
+          </div>
+          <h3>${esc(n.judul)}</h3>
+          <p class="muted">${esc(n.ringkasan)}</p>
+          <p>${esc(n.deskripsi)}</p>
+          ${link ? `<a class="news-link" href="${esc(link)}" target="_blank" rel="noopener noreferrer">Buka Tautan →</a>` : ""}
         </div>
-        <h3>${esc(n.judul)}</h3>
-        <p class="muted">${esc(n.ringkasan)}</p>
-        <p>${esc(n.deskripsi)}</p>
-      </div>
-    </article>
-  `).join("");
+      </article>
+    `;
+  }).join("");
 }
 document.getElementById("btnRefreshKoran").addEventListener("click", () => loadKoran(true));
 
+// Auth Tombol Dinamis (Admin <-> Log out)
 const modalLogin = document.getElementById("modalLogin");
 const panelAdmin = document.getElementById("panelAdmin");
 const sideAdminLink = document.getElementById("sideAdminLink");
@@ -360,6 +413,7 @@ onAuthStateChanged(auth, async (user) => {
   await loadFeedKonsultasi(true);
 });
 
+// Tabs Admin
 document.querySelectorAll(".tab").forEach((btn) => {
   btn.addEventListener("click", () => {
     document.querySelectorAll(".tab").forEach((b) => b.classList.remove("active"));
@@ -369,6 +423,7 @@ document.querySelectorAll(".tab").forEach((btn) => {
   });
 });
 
+// Antrean Admin
 const listAntrean = document.getElementById("listAntrean");
 const badgeAntrean = document.getElementById("badgeAntrean");
 document.getElementById("btnMuatAntrean").addEventListener("click", loadAntrean);
@@ -429,9 +484,8 @@ async function loadAntrean() {
             penjawabInisial, dibuatAt: item.dibuatAt || serverTimestamp(), dijawabAt: serverTimestamp()
           });
         }
-
         await deleteDoc(doc(db, "antrean_pertanyaan", id));
-        sessionStorage.removeItem("feed_asn_semua");
+        sessionStorage.removeItem("feed_pal_semua");
         await loadAntrean();
         await loadFeedKonsultasi(true);
       });
@@ -441,7 +495,7 @@ async function loadAntrean() {
         const pubSnap = await getDocs(query(collection(db, "pertanyaan_publik"), where("antreanId", "==", id), limit(1)));
         for (const p of pubSnap.docs) await deleteDoc(doc(db, "pertanyaan_publik", p.id));
         await deleteDoc(doc(db, "antrean_pertanyaan", id));
-        sessionStorage.removeItem("feed_asn_semua");
+        sessionStorage.removeItem("feed_pal_semua");
         await loadAntrean();
         await loadFeedKonsultasi(true);
       });
@@ -451,17 +505,21 @@ async function loadAntrean() {
   }
 }
 
+// Publikasi Agenda, Instagram & Berita
 const formKoranAdmin = document.getElementById("formKoranAdmin");
 const statusFormKoran = document.getElementById("statusFormKoran");
 formKoranAdmin.addEventListener("submit", async (e) => {
   e.preventDefault();
-  const fotoUrl = document.getElementById("koranFotoUrl").value.trim();
+  const fotoUrl = safeUrl(document.getElementById("koranFotoUrl").value);
+  const linkSumber = safeUrl(document.getElementById("koranLinkSumber").value);
   try {
     await addDoc(collection(db, "koran_datun"), {
+      sumberTipe: document.getElementById("koranSumberTipe").value,
       judul: document.getElementById("koranJudul").value.trim(),
       jenisGiat: document.getElementById("koranJenis").value,
       tanggalGiat: document.getElementById("koranTanggal").value,
       lokasi: document.getElementById("koranLokasi").value.trim(),
+      linkSumber,
       ringkasan: document.getElementById("koranRingkasan").value.trim(),
       deskripsi: document.getElementById("koranDeskripsi").value.trim(),
       fotoUrls: fotoUrl ? [fotoUrl] : [],
@@ -471,8 +529,8 @@ formKoranAdmin.addEventListener("submit", async (e) => {
     });
     formKoranAdmin.reset();
     document.getElementById("koranLokasi").value = "Kota Padang";
-    sessionStorage.removeItem("koran_asn_6");
-    showToast(statusFormKoran, "Agenda tersimpan.");
+    sessionStorage.removeItem("koran_pal_8");
+    showToast(statusFormKoran, "Update agenda/berita tersimpan.");
     loadKoran(true);
   } catch (err) {
     showToast(statusFormKoran, `Gagal menyimpan (${err.code || "error"}).`, true);
