@@ -6,14 +6,13 @@
   <title>Konsultasi Hukum Online Datun KN Padang</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <!-- Top Bar Editorial -->
   <header class="topbar">
     <div class="container topbar-inner">
-      <a href="#" class="brand" aria-label="Konsultasi Hukum Online Datun KN Padang">
+      <a href="#" class="brand">
         <img
           src="logo-datun.png"
           alt="Logo Datun KN Padang"
@@ -21,206 +20,182 @@
           onerror="this.style.display='none'; this.nextElementSibling.style.display='grid';"
         />
         <span class="brand-fallback" aria-hidden="true">DTN</span>
-        <span class="brand-copy">
-          <span class="brand-kicker">Kejaksaan Negeri Padang</span>
-          <span class="brand-title">Konsultasi Hukum Online Datun KN Padang</span>
+        <span class="brand-text">
+          <span class="brand-sub">Kejaksaan Negeri Padang</span>
+          <span class="brand-name">Konsultasi Hukum Online Datun KN Padang</span>
         </span>
       </a>
 
-      <nav class="topnav">
-        <a href="#konsultasi">Ajukan Pertanyaan</a>
-        <a href="#tanya-jawab">Arsip Hukum</a>
-        <a href="#liputan">Liputan &amp; Agenda</a>
-        <button id="btnOpenAdmin" class="btn-ghost" type="button">Admin</button>
+      <nav class="nav">
+        <a href="#form-section">Konsultasi</a>
+        <a href="#arsip-section">Arsip</a>
+        <a href="#liputan-section">Agenda</a>
+        <button id="btnOpenAdmin" class="btn-line" type="button">Admin</button>
       </nav>
     </div>
   </header>
 
   <main class="container">
-    <!-- Hero Editorial -->
+    <!-- Hero Minimalis -->
     <section class="hero">
-      <div class="hero-grid">
-        <div>
-          <p class="eyebrow">Layanan Informasi Hukum Publik • Kota Padang</p>
-          <h1 class="hero-title">Konsultasi Hukum Online Datun KN Padang</h1>
-          <p class="hero-lead">
-            Ruang konsultasi awal yang tenang, terstruktur, dan berfokus pada bidang <strong>Perdata</strong>,
-            dengan keterbukaan untuk pertanyaan <strong>Tata Usaha Negara</strong> serta <strong>Umum &amp; Pidana</strong>.
-          </p>
-          <div class="hero-cta">
-            <a href="#konsultasi" class="btn-gold">Mulai Konsultasi</a>
-            <a href="#liputan" class="btn-soft">Baca Liputan Kegiatan</a>
-          </div>
-        </div>
-
-        <aside class="hero-note">
-          <span class="note-tag">Panduan Singkat</span>
-          <p>Tanpa akun untuk warga. Fokus utama pada keperdataan (pertanahan, kontrak, waris, perjanjian).</p>
-          <hr />
-          <p class="note-muted">Jawaban bersifat informasi awal, bukan pendapat hukum mengikat.</p>
-        </aside>
+      <p class="kicker">Bidang Perdata dan Tata Usaha Negara</p>
+      <h1>Konsultasi Hukum Online Datun KN Padang</h1>
+      <p class="lead">
+        Layanan konsultasi awal untuk masyarakat Kota Padang. Berfokus pada bidang Perdata, serta terbuka untuk pertanyaan Tata Usaha Negara dan Umum/Pidana.
+      </p>
+      <div class="hero-actions">
+        <a href="#form-section" class="btn-primary">Ajukan Pertanyaan</a>
+        <a href="#arsip-section" class="btn-ghost">Lihat Jawaban</a>
       </div>
     </section>
 
-    <!-- Form Konsultasi Ringkas -->
-    <section id="konsultasi" class="section">
-      <div class="section-header">
-        <div>
-          <p class="eyebrow">Formulir Publik</p>
-          <h2 class="section-title">Ajukan Pertanyaan</h2>
-        </div>
-        <span class="section-meta">3 data utama + nomor HP opsional untuk admin</span>
+    <!-- Form Konsultasi -->
+    <section id="form-section" class="section">
+      <div class="section-head">
+        <h2>Ajukan Pertanyaan</h2>
       </div>
 
-      <form id="formPertanyaan" class="editorial-card form-grid">
+      <form id="formPertanyaan" class="card form-grid" novalidate>
         <div class="field">
-          <label for="namaAsli">Nama *</label>
+          <label for="namaAsli">Nama</label>
           <input type="text" id="namaAsli" required minlength="2" maxlength="80" placeholder="Nama lengkap atau panggilan" />
         </div>
 
         <div class="field">
-          <label for="noHpWa">Nomor HP / WhatsApp <span class="opt">(khusus admin)</span></label>
+          <label for="noHpWa">Nomor HP / WhatsApp</label>
           <input type="tel" id="noHpWa" maxlength="20" placeholder="08xxxxxxxxxx" />
         </div>
 
         <div class="field">
-          <label for="kategoriUtama">Kategori *</label>
+          <label for="kategoriUtama">Kategori</label>
           <select id="kategoriUtama" required>
-            <option value="perdata" selected>Perdata (Utama)</option>
-            <option value="tun">Tata Usaha Negara (TUN)</option>
+            <option value="perdata" selected>Perdata</option>
+            <option value="tun">Tata Usaha Negara</option>
             <option value="umum_pidana">Umum &amp; Pidana</option>
           </select>
         </div>
 
         <div class="field">
-          <label for="subKategori">Subkategori *</label>
+          <label for="subKategori">Subkategori</label>
           <select id="subKategori" required></select>
         </div>
 
-        <div class="field span-2">
-          <label for="pertanyaan">Pertanyaan *</label>
-          <textarea id="pertanyaan" rows="4" required minlength="10" maxlength="2000" placeholder="Tuliskan pokok permasalahan secara ringkas. Hindari mencantumkan NIK atau nomor rekening."></textarea>
+        <div class="field full">
+          <label for="pertanyaan">Pertanyaan</label>
+          <textarea id="pertanyaan" rows="4" required minlength="10" maxlength="2000" placeholder="Tuliskan pertanyaan Anda secara ringkas."></textarea>
         </div>
 
-        <input type="text" id="websiteTrap" class="hidden" tabindex="-1" autocomplete="off" />
+        <input type="text" id="websiteTrap" class="hp-field" tabindex="-1" autocomplete="off" aria-hidden="true" />
 
-        <div class="field span-2 form-actions">
-          <span class="helper-text">Waktu pengajuan tercatat otomatis saat dikirim.</span>
-          <button type="submit" id="btnKirimTanya" class="btn-gold">Kirim Pertanyaan</button>
+        <div class="field full form-foot">
+          <button type="submit" id="btnKirimTanya" class="btn-primary">Kirim Pertanyaan</button>
         </div>
       </form>
-      <div id="statusFormTanya" class="notice hidden"></div>
+      <div id="statusFormTanya" class="toast hidden" role="status"></div>
     </section>
 
-    <!-- Arsip Tanya Jawab Publik -->
-    <section id="tanya-jawab" class="section">
-      <div class="section-header">
-        <div>
-          <p class="eyebrow">Arsip Terverifikasi</p>
-          <h2 class="section-title">Tanya Jawab Masyarakat</h2>
-        </div>
-        <div class="controls">
-          <select id="filterKategoriArsip" aria-label="Filter kategori arsip">
-            <option value="semua">Semua Bidang</option>
+    <!-- Arsip Tanya Jawab -->
+    <section id="arsip-section" class="section">
+      <div class="section-head">
+        <h2>Arsip Konsultasi</h2>
+        <div class="toolbar">
+          <select id="filterKategoriArsip" aria-label="Filter kategori">
+            <option value="semua">Semua</option>
             <option value="perdata">Perdata</option>
-            <option value="tun">Tata Usaha Negara</option>
+            <option value="tun">TUN</option>
             <option value="umum_pidana">Umum &amp; Pidana</option>
           </select>
-          <button id="btnRefreshArsip" class="btn-soft" type="button">Segarkan</button>
+          <button id="btnRefreshArsip" class="btn-ghost" type="button">Muat Ulang</button>
         </div>
       </div>
-
-      <div id="listArsip" class="qa-stack">
-        <p class="empty-state">Memuat arsip tanya jawab...</p>
+      <div id="listArsip" class="stack">
+        <p class="muted">Memuat arsip...</p>
       </div>
     </section>
 
-    <!-- Liputan & Agenda Kegiatan (Gaya Editorial Tempo) -->
-    <section id="liputan" class="section">
-      <div class="section-header">
-        <div>
-          <p class="eyebrow">Dokumentasi Resmi</p>
-          <h2 class="section-title">Liputan &amp; Agenda Kegiatan</h2>
-        </div>
-        <button id="btnRefreshKoran" class="btn-soft" type="button">Segarkan</button>
+    <!-- Agenda & Liputan -->
+    <section id="liputan-section" class="section">
+      <div class="section-head">
+        <h2>Agenda &amp; Liputan</h2>
+        <button id="btnRefreshKoran" class="btn-ghost" type="button">Muat Ulang</button>
       </div>
-
-      <div id="listKoran" class="editorial-grid">
-        <p class="empty-state">Memuat liputan kegiatan...</p>
+      <div id="listKoran" class="grid-news">
+        <p class="muted">Memuat agenda...</p>
       </div>
     </section>
 
-    <!-- Panel Admin (Muncul setelah login) -->
+    <!-- Panel Admin -->
     <section id="panelAdmin" class="section hidden">
-      <div class="editorial-card admin-shell">
-        <div class="section-header">
+      <div class="card admin-box">
+        <div class="section-head">
           <div>
-            <p class="eyebrow">Ruang Kerja Terbatas</p>
-            <h2 class="section-title">Panel Admin Datun</h2>
-            <p id="adminInfoText" class="helper-text"></p>
+            <h2>Panel Admin</h2>
+            <p id="adminInfoText" class="muted"></p>
           </div>
           <button id="btnLogoutAdmin" class="btn-danger" type="button">Keluar</button>
         </div>
 
-        <div class="admin-tabs">
-          <button class="tab-btn active" data-tab="tabAntrean" type="button">Antrean Masuk</button>
-          <button class="tab-btn" data-tab="tabKoranAdmin" type="button">Publikasi Kegiatan</button>
+        <div class="tabs">
+          <button class="tab active" data-tab="tabAntrean" type="button">
+            Antrean <span id="badgeAntrean" class="count-pill">0</span>
+          </button>
+          <button class="tab" data-tab="tabKoranAdmin" type="button">Publikasi Agenda</button>
         </div>
 
         <div id="tabAntrean" class="tab-panel">
-          <div class="row-actions mb-16">
-            <button id="btnMuatAntrean" class="btn-soft" type="button">Muat Antrean</button>
+          <div class="toolbar mb-16">
+            <button id="btnMuatAntrean" class="btn-ghost" type="button">Cek Antrean</button>
           </div>
-          <div id="listAntrean" class="qa-stack">
-            <p class="empty-state">Klik "Muat Antrean" untuk memeriksa pertanyaan warga.</p>
+          <div id="listAntrean" class="stack">
+            <p class="muted">Klik "Cek Antrean" untuk melihat pertanyaan masuk.</p>
           </div>
         </div>
 
         <div id="tabKoranAdmin" class="tab-panel hidden">
           <form id="formKoranAdmin" class="form-grid">
-            <div class="field span-2">
-              <label for="koranJudul">Judul Liputan *</label>
-              <input type="text" id="koranJudul" required maxlength="150" placeholder="Judul kegiatan Datun KN Padang" />
+            <div class="field full">
+              <label for="koranJudul">Judul</label>
+              <input type="text" id="koranJudul" required maxlength="150" />
             </div>
             <div class="field">
-              <label for="koranJenis">Jenis Kegiatan *</label>
+              <label for="koranJenis">Jenis Kegiatan</label>
               <select id="koranJenis" required>
                 <option value="pendampingan_hukum">Pendampingan Hukum</option>
                 <option value="pertimbangan_hukum">Pertimbangan Hukum</option>
                 <option value="pelayanan_hukum">Pelayanan Hukum</option>
-                <option value="sosialisasi">Sosialisasi &amp; Penyuluhan</option>
+                <option value="sosialisasi">Sosialisasi</option>
                 <option value="bantuan_hukum">Bantuan Hukum</option>
               </select>
             </div>
             <div class="field">
-              <label for="koranTanggal">Tanggal Kegiatan *</label>
+              <label for="koranTanggal">Tanggal</label>
               <input type="date" id="koranTanggal" required />
             </div>
             <div class="field">
-              <label for="koranLokasi">Lokasi *</label>
-              <input type="text" id="koranLokasi" required placeholder="Kota Padang" />
+              <label for="koranLokasi">Lokasi</label>
+              <input type="text" id="koranLokasi" required value="Kota Padang" />
             </div>
             <div class="field">
-              <label for="koranFotoUrl">URL Foto (WebP / JPG)</label>
+              <label for="koranFotoUrl">URL Foto</label>
               <input type="url" id="koranFotoUrl" placeholder="https://..." />
             </div>
-            <div class="field span-2">
-              <label for="koranRingkasan">Lead / Ringkasan *</label>
-              <input type="text" id="koranRingkasan" required maxlength="240" placeholder="Satu kalimat pembuka yang kuat" />
+            <div class="field full">
+              <label for="koranRingkasan">Ringkasan</label>
+              <input type="text" id="koranRingkasan" required maxlength="240" />
             </div>
-            <div class="field span-2">
-              <label for="koranDeskripsi">Uraian Kegiatan *</label>
-              <textarea id="koranDeskripsi" rows="4" required placeholder="Ringkasan jalannya kegiatan..."></textarea>
+            <div class="field full">
+              <label for="koranDeskripsi">Uraian</label>
+              <textarea id="koranDeskripsi" rows="4" required></textarea>
             </div>
-            <div class="field span-2 form-actions">
-              <label class="check-row">
+            <div class="field full form-foot">
+              <label class="check">
                 <input type="checkbox" id="koranPublikasikan" checked />
-                Tayangkan ke publik
+                Tayangkan
               </label>
-              <button type="submit" class="btn-gold">Simpan Liputan</button>
+              <button type="submit" class="btn-primary">Simpan</button>
             </div>
           </form>
-          <div id="statusFormKoran" class="notice hidden"></div>
+          <div id="statusFormKoran" class="toast hidden" role="status"></div>
         </div>
       </div>
     </section>
@@ -229,28 +204,28 @@
   <footer class="footer">
     <div class="container footer-inner">
       <span>Konsultasi Hukum Online Datun KN Padang</span>
-      <span>Bidang Perdata dan Tata Usaha Negara • Kejaksaan Negeri Padang</span>
+      <span>Kejaksaan Negeri Padang</span>
     </div>
   </footer>
 
-  <!-- Modal Login Admin -->
-  <div id="modalLogin" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
-    <div class="modal-box">
+  <!-- Modal Login -->
+  <div id="modalLogin" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
       <div class="modal-head">
-        <h3 id="loginTitle">Masuk Admin</h3>
-        <button id="btnCloseModal" class="icon-close" type="button" aria-label="Tutup">&times;</button>
+        <h3>Login Admin</h3>
+        <button id="btnCloseModal" class="close-btn" type="button" aria-label="Tutup">&times;</button>
       </div>
       <form id="formLoginAdmin">
         <div class="field mb-12">
           <label for="loginEmail">Email</label>
-          <input type="email" id="loginEmail" required placeholder="datunknpadang@gmail.com" />
+          <input type="email" id="loginEmail" required />
         </div>
         <div class="field mb-12">
           <label for="loginPassword">Kata Sandi</label>
           <input type="password" id="loginPassword" required />
         </div>
-        <div id="loginError" class="notice notice-error hidden mb-12"></div>
-        <button type="submit" class="btn-gold full-w">Masuk</button>
+        <div id="loginError" class="toast toast-error hidden mb-12"></div>
+        <button type="submit" class="btn-primary full-w">Masuk</button>
       </form>
     </div>
   </div>
