@@ -38,9 +38,9 @@ const db = getFirestore(app);
 let currentUser = null;
 
 const SUBKATEGORI = {
-  perdata: ["Pertanahan & Tanah", "Kontrak / Wanprestasi", "Utang-Piutang", "Keluarga & Waris", "Lainnya"],
-  tun: ["SK / Keputusan Pejabat", "Perizinan", "Kepegawaian ASN", "Pengadaan"],
-  umum_pidana: ["Pelaporan", "Penipuan / Penggelapan", "ITE", "Prosedur Umum"]
+  perdata: ["Pertanahan & Sengketa Tanah", "Perjanjian / Wanprestasi", "Utang-Piutang & Jaminan", "Keluarga & Waris", "Perdata Lainnya"],
+  tun: ["Keputusan / SK Pejabat", "Perizinan & Pelayanan Publik", "Kepegawaian ASN", "Pengadaan / Lelang"],
+  umum_pidana: ["Pelaporan Tindak Pidana", "Penipuan / Penggelapan", "ITE", "Prosedural Umum"]
 };
 const LABEL_KATEGORI = { perdata: "Perdata", tun: "TUN", umum_pidana: "Umum & Pidana" };
 
@@ -104,7 +104,6 @@ function badgeStatus(isAnswered) {
   `;
 }
 
-// Subkategori
 const kategoriEl = document.getElementById("kategoriUtama");
 const subKategoriEl = document.getElementById("subKategori");
 function syncSubkategori() {
@@ -127,7 +126,6 @@ async function notifyEmailWebhook(payload) {
   }
 }
 
-// Kirim Pertanyaan -> simpan privat di antrean_pertanyaan + ringkasan publik di pertanyaan_publik
 const formPertanyaan = document.getElementById("formPertanyaan");
 const statusFormTanya = document.getElementById("statusFormTanya");
 formPertanyaan.addEventListener("submit", async (e) => {
@@ -172,8 +170,8 @@ formPertanyaan.addEventListener("submit", async (e) => {
 
     formPertanyaan.reset();
     syncSubkategori();
-    showToast(statusFormTanya, "Pertanyaan terkirim dan langsung muncul di daftar Tanya Jawab.");
-    sessionStorage.removeItem("feed_v9_semua");
+    showToast(statusFormTanya, "Pertanyaan terkirim.");
+    sessionStorage.removeItem("feed_v10_semua");
     await loadFeedKonsultasi(true);
     if (currentUser) await loadAntrean();
   } catch (err) {
@@ -184,19 +182,17 @@ formPertanyaan.addEventListener("submit", async (e) => {
   }
 });
 
-// Feed Kolom Kanan: semua pertanyaan publik (terjawab & belum dijawab)
 const listFeed = document.getElementById("listFeedKonsultasi");
 const filterKategoriArsip = document.getElementById("filterKategoriArsip");
 
 async function loadFeedKonsultasi(force = false) {
   const kat = filterKategoriArsip.value;
-  const cacheKey = `feed_v9_${kat}`;
+  const cacheKey = `feed_v10_${kat}`;
   if (!force) {
     const cached = getCache(cacheKey);
     if (cached) return renderFeed(cached);
   }
-  listFeed.innerHTML = `<p class="muted">Memuat pertanyaan...</p>`;
-
+  listFeed.innerHTML = `<p class="muted">Memuat konsultasi...</p>`;
   try {
     const qPub = kat === "semua"
       ? query(collection(db, "pertanyaan_publik"), orderBy("dibuatAt", "desc"), limit(15))
@@ -205,15 +201,14 @@ async function loadFeedKonsultasi(force = false) {
     const items = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
     setCache(cacheKey, items);
     renderFeed(items);
-  } catch (err) {
-    console.error(err);
-    listFeed.innerHTML = `<p class="muted">Belum ada pertanyaan yang tampil.</p>`;
+  } catch {
+    listFeed.innerHTML = `<p class="muted">Belum ada konsultasi yang tersedia.</p>`;
   }
 }
 
 function renderFeed(items) {
   if (!items.length) {
-    listFeed.innerHTML = `<p class="muted">Belum ada pertanyaan di topik ini.</p>`;
+    listFeed.innerHTML = `<p class="muted">Belum ada konsultasi.</p>`;
     return;
   }
   listFeed.innerHTML = items.map((item) => {
@@ -224,7 +219,7 @@ function renderFeed(items) {
     ].filter(Boolean).join(" • ");
 
     const deleteBtn = currentUser
-      ? `<button type="button" class="btn-soft btn-hapus-feed" data-id="${esc(item.id)}" data-antrean="${esc(item.antreanId || "")}">Hapus</button>`
+      ? `<button type="button" class="btn-ghost btn-hapus-feed" data-id="${esc(item.id)}" data-antrean="${esc(item.antreanId || "")}">Hapus</button>`
       : "";
 
     return `
@@ -245,7 +240,7 @@ function renderFeed(items) {
         ${
           isAnswered
             ? `<div class="item-a"><div class="item-a-label">${esc(item.penjawabInisial || "Tim Datun")}</div><p>${esc(item.jawaban)}</p></div>`
-            : `<p class="muted">Menunggu jawaban dari Tim Datun.</p>`
+            : `<p class="muted">Menunggu jawaban Tim Datun.</p>`
         }
       </article>
     `;
@@ -258,7 +253,7 @@ function renderFeed(items) {
       if (btn.dataset.antrean) {
         try { await deleteDoc(doc(db, "antrean_pertanyaan", btn.dataset.antrean)); } catch {}
       }
-      sessionStorage.removeItem("feed_v9_semua");
+      sessionStorage.removeItem("feed_v10_semua");
       await loadFeedKonsultasi(true);
       if (currentUser) await loadAntrean();
     });
@@ -268,10 +263,9 @@ function renderFeed(items) {
 filterKategoriArsip.addEventListener("change", () => loadFeedKonsultasi(false));
 document.getElementById("btnRefreshArsip").addEventListener("click", () => loadFeedKonsultasi(true));
 
-// Agenda
 const listKoran = document.getElementById("listKoran");
 async function loadKoran(force = false) {
-  const cacheKey = "koran_v9_6";
+  const cacheKey = "koran_v10_6";
   if (!force) {
     const cached = getCache(cacheKey);
     if (cached) return renderKoran(cached);
@@ -284,11 +278,11 @@ async function loadKoran(force = false) {
     setCache(cacheKey, items);
     renderKoran(items);
   } catch {
-    listKoran.innerHTML = `<p class="muted">Belum ada agenda.</p>`;
+    listKoran.innerHTML = `<p class="muted">Belum ada agenda terbit.</p>`;
   }
 }
 function renderKoran(items) {
-  if (!items.length) return (listKoran.innerHTML = `<p class="muted">Belum ada agenda.</p>`);
+  if (!items.length) return (listKoran.innerHTML = `<p class="muted">Belum ada agenda terbit.</p>`);
   listKoran.innerHTML = items.map((n) => `
     <article class="news">
       ${n.fotoUrls?.[0] ? `<img src="${esc(n.fotoUrls[0])}" alt="${esc(n.judul)}" loading="lazy" />` : ""}
@@ -306,7 +300,6 @@ function renderKoran(items) {
 }
 document.getElementById("btnRefreshKoran").addEventListener("click", () => loadKoran(true));
 
-// Auth Tombol Dinamis (Admin <-> Log out)
 const modalLogin = document.getElementById("modalLogin");
 const panelAdmin = document.getElementById("panelAdmin");
 const btnAuthAction = document.getElementById("btnAuthAction");
@@ -352,7 +345,6 @@ onAuthStateChanged(auth, async (user) => {
   await loadFeedKonsultasi(true);
 });
 
-// Tabs Admin
 document.querySelectorAll(".tab").forEach((btn) => {
   btn.addEventListener("click", () => {
     document.querySelectorAll(".tab").forEach((b) => b.classList.remove("active"));
@@ -362,7 +354,6 @@ document.querySelectorAll(".tab").forEach((btn) => {
   });
 });
 
-// Antrean Admin
 const listAntrean = document.getElementById("listAntrean");
 const badgeAntrean = document.getElementById("badgeAntrean");
 document.getElementById("btnMuatAntrean").addEventListener("click", loadAntrean);
@@ -393,7 +384,7 @@ async function loadAntrean() {
           <div class="form-foot">
             <input type="text" class="ans-jpn" value="Tim Datun" placeholder="Inisial" />
             <div class="toolbar">
-              <button type="button" class="btn-soft btn-hapus">Hapus</button>
+              <button type="button" class="btn-ghost btn-hapus">Hapus</button>
               <button type="button" class="btn-primary btn-terbit">Terbitkan</button>
             </div>
           </div>
@@ -413,28 +404,19 @@ async function loadAntrean() {
         const pubSnap = await getDocs(query(collection(db, "pertanyaan_publik"), where("antreanId", "==", id), limit(1)));
         if (!pubSnap.empty) {
           await updateDoc(doc(db, "pertanyaan_publik", pubSnap.docs[0].id), {
-            jawaban,
-            penjawabInisial,
-            status: "terjawab",
-            dijawabAt: serverTimestamp()
+            jawaban, penjawabInisial, status: "terjawab", dijawabAt: serverTimestamp()
           });
         } else {
           await addDoc(collection(db, "pertanyaan_publik"), {
-            antreanId: id,
-            namaTampil: namaInisial(item.namaAsli),
-            kategoriUtama: item.kategoriUtama,
-            subKategori: item.subKategori,
-            pertanyaan: item.pertanyaan,
-            jawaban,
-            status: "terjawab",
-            penjawabInisial,
-            dibuatAt: item.dibuatAt || serverTimestamp(),
-            dijawabAt: serverTimestamp()
+            antreanId: id, namaTampil: namaInisial(item.namaAsli),
+            kategoriUtama: item.kategoriUtama, subKategori: item.subKategori,
+            pertanyaan: item.pertanyaan, jawaban, status: "terjawab",
+            penjawabInisial, dibuatAt: item.dibuatAt || serverTimestamp(), dijawabAt: serverTimestamp()
           });
         }
 
         await deleteDoc(doc(db, "antrean_pertanyaan", id));
-        sessionStorage.removeItem("feed_v9_semua");
+        sessionStorage.removeItem("feed_v10_semua");
         await loadAntrean();
         await loadFeedKonsultasi(true);
       });
@@ -442,11 +424,9 @@ async function loadAntrean() {
       card.querySelector(".btn-hapus").addEventListener("click", async () => {
         if (!confirm("Hapus pertanyaan ini?")) return;
         const pubSnap = await getDocs(query(collection(db, "pertanyaan_publik"), where("antreanId", "==", id), limit(1)));
-        for (const p of pubSnap.docs) {
-          await deleteDoc(doc(db, "pertanyaan_publik", p.id));
-        }
+        for (const p of pubSnap.docs) await deleteDoc(doc(db, "pertanyaan_publik", p.id));
         await deleteDoc(doc(db, "antrean_pertanyaan", id));
-        sessionStorage.removeItem("feed_v9_semua");
+        sessionStorage.removeItem("feed_v10_semua");
         await loadAntrean();
         await loadFeedKonsultasi(true);
       });
@@ -456,7 +436,6 @@ async function loadAntrean() {
   }
 }
 
-// Publikasi Agenda
 const formKoranAdmin = document.getElementById("formKoranAdmin");
 const statusFormKoran = document.getElementById("statusFormKoran");
 formKoranAdmin.addEventListener("submit", async (e) => {
@@ -477,7 +456,7 @@ formKoranAdmin.addEventListener("submit", async (e) => {
     });
     formKoranAdmin.reset();
     document.getElementById("koranLokasi").value = "Kota Padang";
-    sessionStorage.removeItem("koran_v9_6");
+    sessionStorage.removeItem("koran_v10_6");
     showToast(statusFormKoran, "Agenda tersimpan.");
     loadKoran(true);
   } catch (err) {
