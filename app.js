@@ -21,20 +21,18 @@ import {
 
 // TODO: GANTI DENGAN CONFIG FIREBASE ANDA
 const firebaseConfig = {
-  apiKey: "AIzaSyD36lBFqXVEqNpdpgfEbukfrA-90qodBBk",
-  authDomain: "konsultasi-online-datun.firebaseapp.com",
-  projectId: "konsultasi-online-datun",
-  storageBucket: "konsultasi-online-datun.firebasestorage.app",
-  messagingSenderId: "254505796859",
-  appId: "1:254505796859:web:689359196def34fcfc5c5e"
-
+  apiKey: "GANTI_API_KEY",
+  authDomain: "GANTI_PROJECT_ID.firebaseapp.com",
+  projectId: "GANTI_PROJECT_ID",
+  storageBucket: "GANTI_PROJECT_ID.appspot.com",
+  messagingSenderId: "GANTI_SENDER_ID",
+  appId: "GANTI_APP_ID"
 };
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
 
-// Pengaturan Subkategori
 const SUBKATEGORI = {
   perdata: [
     "Pertanahan & Sengketa Tanah",
@@ -53,7 +51,7 @@ const SUBKATEGORI = {
     "Pelaporan Tindak Pidana",
     "Penipuan / Penggelapan",
     "Informasi & Transaksi Elektronik (ITE)",
-    "Pertanyaan Prosedural Umum"
+    "Prosedural Umum"
   ]
 };
 
@@ -63,7 +61,7 @@ const LABEL_KATEGORI = {
   umum_pidana: "Umum & Pidana"
 };
 
-// Cache hemat kuota (30 menit di sessionStorage)
+// Cache 30 menit di sessionStorage (hemat kuota baca Firestore)
 const CACHE_TTL = 30 * 60 * 1000;
 function getCache(key) {
   try {
@@ -78,7 +76,6 @@ function setCache(key, data) {
   try { sessionStorage.setItem(key, JSON.stringify({ time: Date.now(), data })); } catch {}
 }
 
-// Helper teks aman
 function esc(str = "") {
   return String(str).replace(/[&<>"']/g, (m) => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
@@ -89,13 +86,28 @@ function namaInisial(nama = "Warga") {
   if (parts.length === 1) return parts[0];
   return `${parts[0]} ${parts[1][0].toUpperCase()}.`;
 }
-function showAlert(el, msg, isError = false) {
+function formatTanggalWaktu(ts) {
+  if (!ts) return "";
+  const date = typeof ts.toDate === "function"
+    ? ts.toDate()
+    : (ts.seconds ? new Date(ts.seconds * 1000) : new Date(ts));
+  if (Number.isNaN(date.getTime())) return "";
+  return new Intl.DateTimeFormat("id-ID", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    timeZone: "Asia/Jakarta"
+  }).format(date) + " WIB";
+}
+function showNotice(el, msg, isError = false) {
   el.textContent = msg;
-  el.classList.toggle("alert-error", isError);
+  el.classList.toggle("notice-error", isError);
   el.classList.remove("hidden");
 }
 
-// Dropdown kategori bertingkat
+// Subkategori bertingkat
 const kategoriEl = document.getElementById("kategoriUtama");
 const subKategoriEl = document.getElementById("subKategori");
 function updateSubkategori() {
@@ -105,12 +117,12 @@ function updateSubkategori() {
 kategoriEl.addEventListener("change", updateSubkategori);
 updateSubkategori();
 
-// 1. Kirim Pertanyaan Warga (ke antrean_pertanyaan)
+// 1. Kirim Pertanyaan Warga
 const formPertanyaan = document.getElementById("formPertanyaan");
 const statusFormTanya = document.getElementById("statusFormTanya");
 formPertanyaan.addEventListener("submit", async (e) => {
   e.preventDefault();
-  if (document.getElementById("websiteTrap").value) return; // anti-bot
+  if (document.getElementById("websiteTrap").value) return;
 
   const namaAsli = document.getElementById("namaAsli").value.trim();
   const noHpWa = document.getElementById("noHpWa").value.replace(/[^0-9]/g, "");
@@ -132,26 +144,26 @@ formPertanyaan.addEventListener("submit", async (e) => {
     });
     formPertanyaan.reset();
     updateSubkategori();
-    showAlert(statusFormTanya, "Pertanyaan Anda berhasil dikirim dan menunggu peninjauan admin Datun.");
+    showNotice(statusFormTanya, "Pertanyaan diterima beserta waktu pengajuannya dan menunggu telaah admin.");
   } catch (err) {
     console.error(err);
-    showAlert(statusFormTanya, "Gagal mengirim pertanyaan. Pastikan Rules Firestore sudah sesuai.", true);
+    showNotice(statusFormTanya, "Gagal mengirim pertanyaan. Periksa kembali aturan Firestore.", true);
   } finally {
     btn.disabled = false;
   }
 });
 
-// 2. Muat Arsip Tanya Jawab Publik (limit 10 + cache)
+// 2. Arsip Tanya Jawab Publik
 const listArsip = document.getElementById("listArsip");
 const filterKategoriArsip = document.getElementById("filterKategoriArsip");
 async function loadArsip(force = false) {
   const kat = filterKategoriArsip.value;
-  const cacheKey = `arsip_${kat}`;
+  const cacheKey = `arsip_v2_${kat}`;
   if (!force) {
     const cached = getCache(cacheKey);
     if (cached) return renderArsip(cached);
   }
-  listArsip.innerHTML = `<p class="muted">Memuat tanya jawab...</p>`;
+  listArsip.innerHTML = `<p class="empty-state">Memuat arsip tanya jawab...</p>`;
   try {
     const q = kat === "semua"
       ? query(collection(db, "pertanyaan_publik"), orderBy("dijawabAt", "desc"), limit(10))
@@ -162,40 +174,51 @@ async function loadArsip(force = false) {
     renderArsip(items);
   } catch (err) {
     console.error(err);
-    listArsip.innerHTML = `<p class="muted">Belum ada data atau indeks filter belum aktif.</p>`;
+    listArsip.innerHTML = `<p class="empty-state">Belum ada tanya jawab yang diterbitkan.</p>`;
   }
 }
 function renderArsip(items) {
   if (!items.length) {
-    listArsip.innerHTML = `<p class="muted">Belum ada tanya jawab yang diterbitkan untuk kategori ini.</p>`;
+    listArsip.innerHTML = `<p class="empty-state">Belum ada arsip untuk kategori ini.</p>`;
     return;
   }
-  listArsip.innerHTML = items.map((item) => `
-    <article class="qa-card">
-      <div class="qa-meta">
-        <span class="badge">${esc(LABEL_KATEGORI[item.kategoriUtama] || item.kategoriUtama)}</span>
-        <span class="badge">${esc(item.subKategori || "")}</span>
-        <span>Oleh: <strong>${esc(item.namaTampil || "Warga")}</strong></span>
-      </div>
-      <p><strong>Tanya:</strong> ${esc(item.pertanyaan)}</p>
-      <div class="qa-answer">
-        <p><strong>Jawaban (${esc(item.penjawabInisial || "Tim Datun")}):</strong> ${esc(item.jawaban)}</p>
-      </div>
-    </article>
-  `).join("");
+  listArsip.innerHTML = items.map((item) => {
+    const tglDiajukan = formatTanggalWaktu(item.dibuatAt);
+    const tglDijawab = formatTanggalWaktu(item.dijawabAt);
+    const waktuLabel = tglDiajukan
+      ? `Diajukan ${tglDiajukan}${tglDijawab ? ` • Dijawab ${tglDijawab}` : ""}`
+      : (tglDijawab ? `Diterbitkan ${tglDijawab}` : "");
+    return `
+      <article class="qa-item">
+        <div class="qa-top">
+          <div class="tags">
+            <span class="tag">${esc(LABEL_KATEGORI[item.kategoriUtama] || item.kategoriUtama)}</span>
+            <span class="tag">${esc(item.subKategori || "")}</span>
+            <span class="timestamp">${esc(item.namaTampil || "Warga")}</span>
+          </div>
+          <span class="timestamp">${esc(waktuLabel)}</span>
+        </div>
+        <h3 class="qa-question">${esc(item.pertanyaan)}</h3>
+        <div class="qa-answer">
+          <div class="qa-answer-head">Jawaban • ${esc(item.penjawabInisial || "Tim Datun")}</div>
+          <p>${esc(item.jawaban)}</p>
+        </div>
+      </article>
+    `;
+  }).join("");
 }
 filterKategoriArsip.addEventListener("change", () => loadArsip(false));
 document.getElementById("btnRefreshArsip").addEventListener("click", () => loadArsip(true));
 
-// 3. Muat Koran / Agenda Datun (limit 6 + cache)
+// 3. Liputan & Agenda Kegiatan
 const listKoran = document.getElementById("listKoran");
 async function loadKoran(force = false) {
-  const cacheKey = "koran_datun_6";
+  const cacheKey = "koran_v2_6";
   if (!force) {
     const cached = getCache(cacheKey);
     if (cached) return renderKoran(cached);
   }
-  listKoran.innerHTML = `<p class="muted">Memuat berita kegiatan...</p>`;
+  listKoran.innerHTML = `<p class="empty-state">Memuat liputan kegiatan...</p>`;
   try {
     const q = query(
       collection(db, "koran_datun"),
@@ -209,27 +232,29 @@ async function loadKoran(force = false) {
     renderKoran(items);
   } catch (err) {
     console.error(err);
-    listKoran.innerHTML = `<p class="muted">Belum ada agenda Koran Datun yang diterbitkan.</p>`;
+    listKoran.innerHTML = `<p class="empty-state">Belum ada liputan yang dipublikasikan.</p>`;
   }
 }
 function renderKoran(items) {
   if (!items.length) {
-    listKoran.innerHTML = `<p class="muted">Belum ada berita kegiatan Datun.</p>`;
+    listKoran.innerHTML = `<p class="empty-state">Belum ada liputan kegiatan.</p>`;
     return;
   }
   listKoran.innerHTML = items.map((n) => {
-    const img = n.fotoUrls && n.fotoUrls[0] ? `<img src="${esc(n.fotoUrls[0])}" alt="${esc(n.judul)}" loading="lazy" />` : "";
+    const foto = n.fotoUrls && n.fotoUrls[0]
+      ? `<div class="story-media"><img src="${esc(n.fotoUrls[0])}" alt="${esc(n.judul)}" loading="lazy" /></div>`
+      : "";
     return `
-      <article class="news-card">
-        ${img}
-        <div class="news-body">
-          <div class="qa-meta">
-            <span class="badge">${esc((n.jenisGiat || "kegiatan").replace(/_/g, " "))}</span>
-            <span>${esc(n.tanggalGiat || "")}</span>
+      <article class="story-card">
+        ${foto}
+        <div class="story-body">
+          <div class="qa-top">
+            <span class="tag">${esc((n.jenisGiat || "kegiatan").replace(/_/g, " "))}</span>
+            <span class="timestamp">${esc(n.tanggalGiat || "")}${n.lokasi ? ` • ${esc(n.lokasi)}` : ""}</span>
           </div>
-          <h3>${esc(n.judul)}</h3>
-          <p class="muted">${esc(n.ringkasan)}</p>
-          <p>${esc(n.deskripsi)}</p>
+          <h3 class="story-title">${esc(n.judul)}</h3>
+          <p class="story-lead">${esc(n.ringkasan)}</p>
+          <p class="story-text">${esc(n.deskripsi)}</p>
         </div>
       </article>
     `;
@@ -237,7 +262,7 @@ function renderKoran(items) {
 }
 document.getElementById("btnRefreshKoran").addEventListener("click", () => loadKoran(true));
 
-// 4. Login Admin Modal & Auth State
+// 4. Auth Admin
 const modalLogin = document.getElementById("modalLogin");
 const panelAdmin = document.getElementById("panelAdmin");
 document.getElementById("btnOpenAdmin").addEventListener("click", () => modalLogin.classList.remove("hidden"));
@@ -252,8 +277,8 @@ document.getElementById("formLoginAdmin").addEventListener("submit", async (e) =
   try {
     await signInWithEmailAndPassword(auth, email, pass);
     modalLogin.classList.add("hidden");
-  } catch (err) {
-    showAlert(errEl, "Email atau password salah.", true);
+  } catch {
+    showNotice(errEl, "Email atau kata sandi tidak sesuai.", true);
   }
 });
 
@@ -262,7 +287,7 @@ document.getElementById("btnLogoutAdmin").addEventListener("click", () => signOu
 onAuthStateChanged(auth, (user) => {
   if (user) {
     panelAdmin.classList.remove("hidden");
-    document.getElementById("adminInfoText").textContent = `Login sebagai ${user.email}`;
+    document.getElementById("adminInfoText").textContent = `Masuk sebagai ${user.email}`;
   } else {
     panelAdmin.classList.add("hidden");
   }
@@ -272,49 +297,51 @@ onAuthStateChanged(auth, (user) => {
 document.querySelectorAll(".tab-btn").forEach((btn) => {
   btn.addEventListener("click", () => {
     document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
-    document.querySelectorAll(".tab-content").forEach((t) => t.classList.add("hidden"));
+    document.querySelectorAll(".tab-panel").forEach((p) => p.classList.add("hidden"));
     btn.classList.add("active");
     document.getElementById(btn.dataset.tab).classList.remove("hidden");
   });
 });
 
-// 5. Antrean Admin (Hanya dimuat saat tombol diklik)
+// 5. Antrean Admin
 const listAntrean = document.getElementById("listAntrean");
 document.getElementById("btnMuatAntrean").addEventListener("click", loadAntrean);
 async function loadAntrean() {
-  listAntrean.innerHTML = `<p class="muted">Memuat antrean...</p>`;
+  listAntrean.innerHTML = `<p class="empty-state">Memuat antrean...</p>`;
   try {
     const q = query(collection(db, "antrean_pertanyaan"), orderBy("dibuatAt", "desc"), limit(20));
     const snap = await getDocs(q);
     if (snap.empty) {
-      listAntrean.innerHTML = `<p class="muted">Tidak ada pertanyaan baru di antrean.</p>`;
+      listAntrean.innerHTML = `<p class="empty-state">Antrean kosong.</p>`;
       return;
     }
     listAntrean.innerHTML = snap.docs.map((d) => {
       const item = d.data();
+      const waktuMasuk = formatTanggalWaktu(item.dibuatAt);
       return `
-        <article class="qa-card" data-id="${d.id}">
-          <div class="qa-meta">
-            <span class="badge">${esc(LABEL_KATEGORI[item.kategoriUtama] || item.kategoriUtama)}</span>
-            <span class="badge">${esc(item.subKategori)}</span>
-            <span>Nama: <strong>${esc(item.namaAsli)}</strong></span>
-            <span>HP/WA: <strong>${esc(item.noHpWa || "-")}</strong></span>
+        <article class="qa-item" data-id="${d.id}">
+          <div class="qa-top">
+            <div class="tags">
+              <span class="tag">${esc(LABEL_KATEGORI[item.kategoriUtama] || item.kategoriUtama)}</span>
+              <span class="tag">${esc(item.subKategori)}</span>
+              <span class="timestamp"><strong>${esc(item.namaAsli)}</strong> • HP: ${esc(item.noHpWa || "-")}</span>
+            </div>
+            <span class="timestamp">${esc(waktuMasuk)}</span>
           </div>
-          <p class="mb-12">${esc(item.pertanyaan)}</p>
-          <textarea class="ans-input full-width mb-12" rows="3" placeholder="Tulis jawaban admin Datun..."></textarea>
-          <div class="form-footer">
-            <input type="text" class="ans-jpn" placeholder="Inisial Penjawab (mis. JPN-01)" value="Tim Datun" />
-            <div style="display:flex; gap:8px;">
-              <button type="button" class="btn-outline btn-hapus-antrean">Hapus</button>
-              <button type="button" class="btn-primary btn-terbit-jawaban">Terbitkan ke Publik</button>
+          <h3 class="qa-question">${esc(item.pertanyaan)}</h3>
+          <textarea class="ans-input full-w mb-12" rows="3" placeholder="Tulis jawaban resmi..."></textarea>
+          <div class="form-actions">
+            <input type="text" class="ans-jpn" placeholder="Inisial (mis. JPN-01)" value="Tim Datun" />
+            <div class="row-actions">
+              <button type="button" class="btn-soft btn-hapus-antrean">Hapus</button>
+              <button type="button" class="btn-gold btn-terbit-jawaban">Terbitkan</button>
             </div>
           </div>
         </article>
       `;
     }).join("");
 
-    // Pasang aksi terbitkan & hapus
-    listAntrean.querySelectorAll(".qa-card").forEach((card) => {
+    listAntrean.querySelectorAll(".qa-item").forEach((card) => {
       const docId = card.dataset.id;
       const item = snap.docs.find((x) => x.id === docId).data();
 
@@ -335,7 +362,7 @@ async function loadAntrean() {
         });
         await deleteDoc(doc(db, "antrean_pertanyaan", docId));
         card.remove();
-        sessionStorage.removeItem("arsip_semua");
+        sessionStorage.removeItem("arsip_v2_semua");
         loadArsip(true);
       });
 
@@ -347,11 +374,11 @@ async function loadAntrean() {
     });
   } catch (err) {
     console.error(err);
-    listAntrean.innerHTML = `<p class="muted">Gagal memuat antrean. Pastikan akun ini terdaftar di koleksi admins.</p>`;
+    listAntrean.innerHTML = `<p class="empty-state">Gagal memuat antrean. Pastikan akun terdaftar di koleksi admins.</p>`;
   }
 }
 
-// 6. Tambah Koran Datun
+// 6. Publikasi Liputan Kegiatan
 const formKoranAdmin = document.getElementById("formKoranAdmin");
 const statusFormKoran = document.getElementById("statusFormKoran");
 formKoranAdmin.addEventListener("submit", async (e) => {
@@ -371,15 +398,14 @@ formKoranAdmin.addEventListener("submit", async (e) => {
       diperbaruiAt: serverTimestamp()
     });
     formKoranAdmin.reset();
-    sessionStorage.removeItem("koran_datun_6");
-    showAlert(statusFormKoran, "Berita Koran Datun berhasil disimpan.");
+    sessionStorage.removeItem("koran_v2_6");
+    showNotice(statusFormKoran, "Liputan kegiatan berhasil disimpan.");
     loadKoran(true);
   } catch (err) {
     console.error(err);
-    showAlert(statusFormKoran, "Gagal menyimpan berita.", true);
+    showNotice(statusFormKoran, "Gagal menyimpan liputan.", true);
   }
 });
 
-// Muat awal halaman publik
 loadArsip(false);
 loadKoran(false);
