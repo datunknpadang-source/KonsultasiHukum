@@ -37,7 +37,76 @@ const db = getFirestore(app);
 
 let currentUser = null;
 
-// Jam & Kalender Real-Time (WIB)
+// Hari besar Indonesia & internasional (MM-DD)
+const HARI_BESAR = [
+  { md: "01-01", judul: "Tahun Baru Masehi", desc: "Awal tahun baru — semangat pelayanan hukum yang bersih dan terbuka.", emblem: "🎆", theme: "theme-festive" },
+  { md: "02-14", judul: "Hari Kasih Sayang", desc: "Wujudkan kepedulian dan harmoni dalam keluarga serta masyarakat.", emblem: "💐", theme: "theme-festive" },
+  { md: "03-08", judul: "Hari Perempuan Internasional", desc: "Menghargai peran dan perlindungan hukum bagi perempuan.", emblem: "🌸", theme: "theme-festive" },
+  { md: "05-01", judul: "Hari Buruh Internasional", desc: "Penguatan hak ketenagakerjaan dan hubungan industrial yang adil.", emblem: "🛠️", theme: "theme-national" },
+  { md: "05-02", judul: "Hari Pendidikan Nasional", desc: "Literasi hukum sejak dini untuk masyarakat cerdas.", emblem: "🎓", theme: "theme-national" },
+  { md: "05-20", judul: "Hari Kebangkitan Nasional", desc: "Memperkuat persatuan dan ketertiban umum.", emblem: "🇮🇩", theme: "theme-national" },
+  { md: "06-01", judul: "Hari Lahir Pancasila", desc: "Keadilan sosial bagi seluruh rakyat Indonesia.", emblem: "⚖️", theme: "theme-national" },
+  { md: "07-22", judul: "Hari Bhakti Adhyaksa", desc: "Peringatan Hari Bhakti Adhyaksa Kejaksaan Republik Indonesia.", emblem: "🏛️", theme: "theme-national" },
+  { md: "08-17", judul: "Hari Kemerdekaan RI", desc: "Dirgahayu Republik Indonesia — merdeka dalam hukum dan keadilan.", emblem: "🇮🇩", theme: "theme-national" },
+  { md: "10-28", judul: "Hari Sumpah Pemuda", desc: "Satu tanah air, satu bangsa, satu bahasa hukum.", emblem: "🔥", theme: "theme-national" },
+  { md: "11-10", judul: "Hari Pahlawan", desc: "Meneladani perjuangan dan integritas para pahlawan.", emblem: "🌺", theme: "theme-national" },
+  { md: "12-22", judul: "Hari Ibu Nasional", desc: "Terima kasih atas cinta, ketangguhan, dan doa para ibu.", emblem: "🌷", theme: "theme-festive" },
+  { md: "12-25", judul: "Hari Natal", desc: "Damai dan sukacita Natal bagi yang merayakan.", emblem: "❄️", theme: "theme-peace" },
+  { md: "12-31", judul: "Malam Tahun Baru", desc: "Refleksi akhir tahun menuju langkah yang lebih baik.", emblem: "✨", theme: "theme-festive" }
+];
+
+function getWibParts(date = new Date()) {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Jakarta", year: "numeric", month: "2-digit", day: "2-digit"
+  }).formatToParts(date);
+  const map = Object.fromEntries(parts.map((p) => [p.type, p.value]));
+  return { year: Number(map.year), month: Number(map.month), day: Number(map.day) };
+}
+
+function renderHolidayPopover() {
+  const now = new Date();
+  const { year, month, day } = getWibParts(now);
+  const todayUtc = Date.UTC(year, month - 1, day);
+
+  const enriched = HARI_BESAR.map((h) => {
+    const [hm, hd] = h.md.split("-").map(Number);
+    let targetUtc = Date.UTC(year, hm - 1, hd);
+    if (targetUtc < todayUtc) targetUtc = Date.UTC(year + 1, hm - 1, hd);
+    const diffDays = Math.round((targetUtc - todayUtc) / 86400000);
+    return { ...h, diffDays, targetDate: new Date(targetUtc) };
+  }).sort((a, b) => a.diffDays - b.diffDays);
+
+  const nearest = enriched[0];
+  const pop = document.getElementById("holidayPopover");
+  const emblem = document.getElementById("holidayEmblem");
+  const tag = document.getElementById("holidayTag");
+  const title = document.getElementById("holidayTitle");
+  const desc = document.getElementById("holidayDesc");
+  const upcoming = document.getElementById("holidayUpcoming");
+  if (!pop || !nearest) return;
+
+  pop.classList.remove("theme-festive", "theme-peace", "theme-national");
+  pop.classList.add(nearest.theme || "theme-festive");
+  emblem.textContent = nearest.emblem;
+
+  if (nearest.diffDays === 0) {
+    tag.textContent = "Hari Ini Dirayakan";
+  } else if (nearest.diffDays === 1) {
+    tag.textContent = "Besok";
+  } else {
+    tag.textContent = `${nearest.diffDays} Hari Lagi`;
+  }
+
+  title.textContent = nearest.judul;
+  desc.textContent = nearest.desc;
+
+  const nextList = enriched.slice(1, 3).map((item) => {
+    const tgl = new Intl.DateTimeFormat("id-ID", { day: "2-digit", month: "short", timeZone: "UTC" }).format(item.targetDate);
+    return `<span>• ${esc(item.judul)} (${tgl} • ${item.diffDays} hr lagi)</span>`;
+  });
+  upcoming.innerHTML = nextList.join("");
+}
+
 function updateRealtimeClock() {
   const now = new Date();
   const monthEl = document.getElementById("calMonth");
@@ -55,7 +124,39 @@ function updateRealtimeClock() {
     hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false, timeZone: "Asia/Jakarta"
   }).format(now).replace(/\./g, ":") + " WIB";
 }
+
+// Interaksi hover/klik/fokus popover kalender
+const clockHost = document.querySelector(".clock-host");
+const clockWidget = document.getElementById("clockWidget");
+const holidayPopover = document.getElementById("holidayPopover");
+let hideTimer = null;
+
+function showHolidayPop() {
+  clearTimeout(hideTimer);
+  renderHolidayPopover();
+  holidayPopover.classList.remove("hidden");
+  clockWidget.setAttribute("aria-expanded", "true");
+}
+function scheduleHideHolidayPop() {
+  hideTimer = setTimeout(() => {
+    holidayPopover.classList.add("hidden");
+    clockWidget.setAttribute("aria-expanded", "false");
+  }, 180);
+}
+clockHost.addEventListener("pointerenter", showHolidayPop);
+clockHost.addEventListener("pointerleave", scheduleHideHolidayPop);
+clockWidget.addEventListener("focus", showHolidayPop);
+clockWidget.addEventListener("blur", scheduleHideHolidayPop);
+clockWidget.addEventListener("click", () => {
+  if (holidayPopover.classList.contains("hidden")) showHolidayPop();
+  else {
+    holidayPopover.classList.add("hidden");
+    clockWidget.setAttribute("aria-expanded", "false");
+  }
+});
+
 updateRealtimeClock();
+renderHolidayPopover();
 setInterval(updateRealtimeClock, 1000);
 
 // Efek cahaya mengikuti kursor
@@ -150,19 +251,37 @@ function badgeStatus(isAnswered) {
   `;
 }
 
-// PopUp Konsultasi
+// PopUp Konsultasi + Klik di luar & Esc untuk keluar
 const modalKonsultasi = document.getElementById("modalKonsultasi");
+const modalLogin = document.getElementById("modalLogin");
+
 function openConsultModal() {
   document.getElementById("statusFormTanya").classList.add("hidden");
   modalKonsultasi.classList.remove("hidden");
   document.getElementById("namaAsli").focus();
 }
 function closeConsultModal() { modalKonsultasi.classList.add("hidden"); }
-["btnOpenConsultTop", "btnOpenConsultHero", "btnOpenConsultHeader", "btnFloatingConsult"].forEach((id) => {
+function closeLoginModal() { modalLogin.classList.add("hidden"); }
+
+["btnOpenConsultHero", "btnFloatingConsult"].forEach((id) => {
   document.getElementById(id).addEventListener("click", openConsultModal);
 });
 document.getElementById("btnCloseConsult").addEventListener("click", closeConsultModal);
 document.getElementById("btnCancelConsult").addEventListener("click", closeConsultModal);
+
+modalKonsultasi.addEventListener("click", (e) => {
+  if (e.target === modalKonsultasi) closeConsultModal();
+});
+modalLogin.addEventListener("click", (e) => {
+  if (e.target === modalLogin) closeLoginModal();
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") {
+    closeConsultModal();
+    closeLoginModal();
+    holidayPopover.classList.add("hidden");
+  }
+});
 
 // Subkategori
 const kategoriEl = document.getElementById("kategoriUtama");
@@ -385,7 +504,6 @@ function renderKoran(items) {
 document.getElementById("btnRefreshKoran").addEventListener("click", () => loadKoran(true));
 
 // Auth Tombol Dinamis (Admin <-> Log out)
-const modalLogin = document.getElementById("modalLogin");
 const panelAdmin = document.getElementById("panelAdmin");
 const sideAdminLink = document.getElementById("sideAdminLink");
 const btnAuthAction = document.getElementById("btnAuthAction");
@@ -399,7 +517,7 @@ btnAuthAction.addEventListener("click", () => {
   if (currentUser) signOut(auth);
   else modalLogin.classList.remove("hidden");
 });
-document.getElementById("btnCloseModal").addEventListener("click", () => modalLogin.classList.add("hidden"));
+document.getElementById("btnCloseModal").addEventListener("click", closeLoginModal);
 
 document.getElementById("formLoginAdmin").addEventListener("submit", async (e) => {
   e.preventDefault();
@@ -407,7 +525,7 @@ document.getElementById("formLoginAdmin").addEventListener("submit", async (e) =
   errEl.classList.add("hidden");
   try {
     await signInWithEmailAndPassword(auth, document.getElementById("loginEmail").value.trim(), document.getElementById("loginPassword").value);
-    modalLogin.classList.add("hidden");
+    closeLoginModal();
   } catch {
     showToast(errEl, "Email atau kata sandi tidak sesuai.", true);
   }
