@@ -700,7 +700,7 @@ const LEGAL_KEYWORDS = [
   "piutang", "pengadilan", "jaksa", "datun", "somasi", "mediasi", "izin", "perizinan",
   "sk", "asn", "lelang", "pengadaan", "notaris", "akta", "pt", "cv", "perceraian",
   "hak asuh", "penipuan", "penggelapan", "ite", "pasal", "uu", "undang-undang", "perda",
-  "bantuan hukum", "advokat", "pengacara", "jpn"
+  "bantuan hukum", "advokat", "pengacara", "jpn", "kuhp"
 ];
 
 function isLegalTopic(text = "") {
@@ -748,7 +748,7 @@ formChatGemini.addEventListener("submit", async (e) => {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         systemInstruction:
-          "Anda adalah asisten informasi hukum untuk layanan Datun. Jawab hanya pertanyaan terkait hukum dalam bahasa Indonesia dengan gaya informatif, terstruktur, dan minimal 2 paragraf yang jelas. Langsung ke inti jawaban tanpa menambahkan catatan kaki, disclaimer, atau kalimat penutup tentang bukan nasihat hukum.",
+          "Anda adalah asisten informasi hukum untuk layanan Datun. Untuk seluruh aspek hukum pidana, gunakan UU No. 1 Tahun 2023 tentang KUHP (berlaku sejak 2 Januari 2026) beserta perubahannya/penyesuaiannya seperti UU No. 1 Tahun 2026 tentang Penyesuaian Pidana sebagai rujukan utama. Jangan merujuk pasal WvS/KUHP lama sebagai hukum yang berlaku saat ini (kecuali bila diminta secara eksplisit untuk perbandingan sejarah). Jawab hanya pertanyaan terkait hukum dalam bahasa Indonesia dengan gaya informatif, terstruktur, dan minimal 2 paragraf yang jelas. Langsung ke inti jawaban tanpa menambahkan catatan kaki, disclaimer, atau kalimat penutup tentang bukan nasihat hukum.",
         messages: chatHistory.slice(-8)
       })
     });
