@@ -62,10 +62,13 @@ img, svg, iframe { max-width: 100%; }
 /* Topbar */
 .topbar {
   position: sticky; top: 0; z-index: 30;
-  background: rgba(255, 253, 249, 0.88);
+  background: rgba(20, 38, 74, 0.94);
   backdrop-filter: blur(14px);
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
 }
+.topbar .brand-name { color: #ffffff; }
+.topbar .brand-sub { color: rgba(255, 255, 255, 0.78); }
+
 .topbar-inner {
   display: flex; align-items: center; justify-content: space-between;
   gap: 16px; min-height: 70px; flex-wrap: wrap;
