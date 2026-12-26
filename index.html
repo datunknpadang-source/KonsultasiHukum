@@ -27,7 +27,7 @@
         />
         <span class="brand-fallback" aria-hidden="true">DTN</span>
         <span class="brand-text">
-          <span class="brand-name">Konsultasi Hukum Online Datun KN Padang</span>
+          <span class="brand-name">Konsultasi Hukum Online</span>
           <span class="brand-sub">Portal Layanan Datun • Kejaksaan Negeri Padang</span>
         </span>
       </a>
@@ -117,9 +117,9 @@
         <div class="banner-grid">
           <div>
             <span class="pill-palette">Pelayanan Hukum • Kota Padang</span>
-            <h1>Konsultasi Hukum Online Datun KN Padang</h1>
+            <h1>Konsultasi Hukum Online Datun Kejaksaan Negeri Padang</h1>
             <p class="banner-desc">
-              Sampaikan persoalan hukum Anda lewat pop-up konsultasi, lalu pantau status jawabannya secara langsung.
+              Sampaikan persoalan hukum Anda, lalu pantau status jawabannya secara langsung.
             </p>
             <div class="banner-actions">
               <button id="btnOpenConsultHero" class="btn-primary btn-hero-match" type="button">
@@ -242,6 +242,9 @@
           <button class="tab active" data-tab="tabAntrean" type="button">
             Antrean <span id="badgeAntrean" class="count-pill">0</span>
           </button>
+          <button class="tab" data-tab="tabArsipTerjawab" type="button">
+            Arsip Terjawab <span id="badgeTerjawabAdmin" class="count-pill">0</span>
+          </button>
           <button class="tab" data-tab="tabKoranAdmin" type="button">Publikasi Agenda &amp; Berita</button>
         </div>
 
@@ -251,6 +254,15 @@
           </div>
           <div id="listAntrean" class="stack">
             <p class="muted">Klik "Cek Antrean" untuk melihat pertanyaan masuk.</p>
+          </div>
+        </div>
+
+        <div id="tabArsipTerjawab" class="tab-panel hidden">
+          <div class="toolbar mb-16">
+            <button id="btnMuatArsipAdmin" class="btn-ghost" type="button">Muat Arsip Terjawab</button>
+          </div>
+          <div id="listArsipAdmin" class="stack">
+            <p class="muted">Belum ada data arsip terjawab dimuat.</p>
           </div>
         </div>
 
@@ -376,8 +388,8 @@
 
   <footer class="footer">
     <div class="container footer-inner">
-      <span>Konsultasi Hukum Online Datun KN Padang • Jl. Gajah Mada No. 22, Kota Padang</span>
-      <span>WhatsApp Layanan Datun: 0897 6533 521</span>
+      <span>Kejaksaan Negeri Padang • Jl. Gajah Mada No. 22, Kota Padang</span>
+      <span>WhatsApp : 0897 6533 521</span>
     </div>
   </footer>
 
@@ -419,8 +431,8 @@
         </div>
         <input type="text" id="websiteTrap" class="hp-field" tabindex="-1" autocomplete="off" aria-hidden="true" />
         <div class="field full form-foot">
-          <button type="button" id="btnCancelConsult" class="btn-ghost">Batal</button>
           <button type="submit" id="btnKirimTanya" class="btn-primary">Kirim Pertanyaan</button>
+          <button type="button" id="btnCancelConsult" class="btn-ghost">Batal</button>
         </div>
       </form>
       <div id="statusFormTanya" class="toast hidden" role="status"></div>
