@@ -263,6 +263,77 @@ function badgeStatus(isAnswered) {
 const modalKonsultasi = document.getElementById("modalKonsultasi");
 const modalLogin = document.getElementById("modalLogin");
 const modalChatGemini = document.getElementById("modalChatGemini");
+const modalDialog = document.getElementById("modalDialog");
+const dialogPill = document.getElementById("dialogPill");
+const dialogTitle = document.getElementById("dialogTitle");
+const dialogMessage = document.getElementById("dialogMessage");
+const btnDialogOk = document.getElementById("btnDialogOk");
+const btnDialogCancel = document.getElementById("btnDialogCancel");
+const btnCloseDialog = document.getElementById("btnCloseDialog");
+
+let dialogResolver = null;
+
+function closeDialogModal(result = false) {
+  modalDialog?.classList.add("hidden");
+  if (dialogResolver) {
+    const resolve = dialogResolver;
+    dialogResolver = null;
+    resolve(result);
+  }
+}
+
+function showCustomDialog({
+  pill = "Konfirmasi",
+  title = "Konfirmasi Tindakan",
+  message = "",
+  okText = "Oke",
+  cancelText = "Batal",
+  isDanger = false,
+  showCancel = true
+}) {
+  return new Promise((resolve) => {
+    if (!modalDialog) {
+      resolve(showCancel ? confirm(message) : (alert(message), true));
+      return;
+    }
+
+    if (dialogResolver) {
+      dialogResolver(false);
+      dialogResolver = null;
+    }
+
+    if (dialogPill) dialogPill.textContent = pill;
+    if (dialogTitle) dialogTitle.textContent = title;
+    if (dialogMessage) dialogMessage.textContent = message;
+    if (btnDialogOk) {
+      btnDialogOk.textContent = okText;
+      btnDialogOk.className = isDanger ? "btn-danger" : "btn-primary";
+    }
+    if (btnDialogCancel) {
+      btnDialogCancel.textContent = cancelText;
+      btnDialogCancel.classList.toggle("hidden", !showCancel);
+    }
+
+    dialogResolver = resolve;
+    modalDialog.classList.remove("hidden");
+    btnDialogOk?.focus();
+  });
+}
+
+function showConfirm(message, { pill = "Konfirmasi", title = "Konfirmasi Hapus", okText = "Hapus", isDanger = true } = {}) {
+  return showCustomDialog({ pill, title, message, okText, cancelText: "Batal", isDanger, showCancel: true });
+}
+
+function showAlert(message, { pill = "Peringatan", title = "Perhatian", okText = "Mengerti" } = {}) {
+  return showCustomDialog({ pill, title, message, okText, isDanger: false, showCancel: false });
+}
+
+btnDialogOk?.addEventListener("click", () => closeDialogModal(true));
+btnDialogCancel?.addEventListener("click", () => closeDialogModal(false));
+btnCloseDialog?.addEventListener("click", () => closeDialogModal(false));
+modalDialog?.addEventListener("click", (e) => {
+  if (e.target === modalDialog) closeDialogModal(false);
+});
 
 function openConsultModal() {
   document.getElementById("statusFormTanya")?.classList.add("hidden");
@@ -288,6 +359,10 @@ modalChatGemini?.addEventListener("click", (e) => {
 });
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") {
+    if (modalDialog && !modalDialog.classList.contains("hidden")) {
+      closeDialogModal(false);
+      return;
+    }
     closeConsultModal();
     closeLoginModal();
     closeChatModal();
@@ -470,7 +545,8 @@ function renderFeed(items) {
 
   listFeed.querySelectorAll(".btn-hapus-feed").forEach((btn) => {
     btn.addEventListener("click", async () => {
-      if (!confirm("Hapus pertanyaan ini?")) return;
+      const ok = await showConfirm("Hapus pertanyaan ini secara permanen?");
+      if (!ok) return;
       await deleteDoc(doc(db, "pertanyaan_publik", btn.dataset.id));
       if (btn.dataset.antrean) {
         try { await deleteDoc(doc(db, "antrean_pertanyaan", btn.dataset.antrean)); } catch {}
@@ -683,7 +759,13 @@ async function loadAntrean() {
       card.querySelector(".btn-terbit").addEventListener("click", async () => {
         const jawaban = card.querySelector(".ans-input").value.trim();
         const penjawabInisial = card.querySelector(".ans-jpn").value.trim() || "Tim Datun";
-        if (jawaban.length < 5) return alert("Jawaban terlalu singkat.");
+        if (jawaban.length < 5) {
+          await showAlert("Jawaban terlalu singkat. Minimal 5 karakter.", {
+            pill: "Peringatan",
+            title: "Jawaban Belum Lengkap"
+          });
+          return;
+        }
 
         const pubSnap = await getDocs(query(collection(db, "pertanyaan_publik"), where("antreanId", "==", id), limit(1)));
         if (!pubSnap.empty) {
@@ -715,7 +797,8 @@ async function loadAntrean() {
       });
 
       card.querySelector(".btn-hapus").addEventListener("click", async () => {
-        if (!confirm("Hapus pertanyaan ini?")) return;
+        const ok = await showConfirm("Hapus pertanyaan ini secara permanen?");
+        if (!ok) return;
         const pubSnap = await getDocs(query(collection(db, "pertanyaan_publik"), where("antreanId", "==", id), limit(1)));
         for (const p of pubSnap.docs) await deleteDoc(doc(db, "pertanyaan_publik", p.id));
         await deleteDoc(doc(db, "antrean_pertanyaan", id));
