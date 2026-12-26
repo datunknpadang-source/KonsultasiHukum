@@ -348,7 +348,11 @@ formPertanyaan.addEventListener("submit", async (e) => {
     showToast(statusFormTanya, "Pertanyaan terkirim dan tampil di daftar Tanya Jawab.");
     sessionStorage.removeItem("feed_pal_semua");
     await loadFeedKonsultasi(true);
-    if (currentUser) await loadAntrean();
+    if (currentUser) {
+      await syncAdminPhones();
+      await loadAntrean();
+      await loadArsipTerjawabAdmin();
+    }
     setTimeout(closeConsultModal, 900);
   } catch (err) {
     showToast(statusFormTanya, `Gagal mengirim (${err.code || "cek rules"}).`, true);
@@ -357,7 +361,26 @@ formPertanyaan.addEventListener("submit", async (e) => {
   }
 });
 
-// Feed Tanya Jawab
+// Sinkronisasi nomor HP admin untuk seluruh pertanyaan (antrean & terjawab)
+async function syncAdminPhones() {
+  if (!currentUser) {
+    adminPhoneByAntreanId = new Map();
+    return;
+  }
+  try {
+    const snap = await getDocs(query(collection(db, "antrean_pertanyaan"), orderBy("dibuatAt", "desc"), limit(200)));
+    const nextMap = new Map();
+    snap.docs.forEach((d) => {
+      const data = d.data();
+      if (data.noHpWa) nextMap.set(d.id, data.noHpWa);
+    });
+    adminPhoneByAntreanId = nextMap;
+  } catch {
+    // Pertahankan map yang ada jika gagal memuat ulang
+  }
+}
+
+// Feed Tanya Jawab (Publik tidak pernah melihat noHpWa)
 const listFeed = document.getElementById("listFeedKonsultasi");
 const filterKategoriArsip = document.getElementById("filterKategoriArsip");
 
@@ -434,7 +457,9 @@ function renderFeed(items) {
         try { await deleteDoc(doc(db, "antrean_pertanyaan", btn.dataset.antrean)); } catch {}
       }
       sessionStorage.removeItem("feed_pal_semua");
+      await syncAdminPhones();
       await loadAntrean();
+      await loadArsipTerjawabAdmin();
       await loadFeedKonsultasi(true);
     });
   });
@@ -545,7 +570,9 @@ onAuthStateChanged(auth, async (user) => {
     panelAdmin.classList.remove("hidden");
     sideAdminLink.classList.remove("hidden");
     document.getElementById("adminInfoText").textContent = user.email;
+    await syncAdminPhones();
     await loadAntrean();
+    await loadArsipTerjawabAdmin();
   } else {
     adminPhoneByAntreanId = new Map();
     authBtnLabel.textContent = "Admin";
@@ -566,28 +593,33 @@ document.querySelectorAll(".tab").forEach((btn) => {
   });
 });
 
-// Antrean Admin + sinkronisasi nomor HP untuk feed admin
+// Antrean Admin + sinkronisasi nomor HP (tidak dihapus saat Terbitkan)
 const listAntrean = document.getElementById("listAntrean");
 const badgeAntrean = document.getElementById("badgeAntrean");
-document.getElementById("btnMuatAntrean").addEventListener("click", loadAntrean);
+document.getElementById("btnMuatAntrean").addEventListener("click", async () => {
+  await syncAdminPhones();
+  await loadAntrean();
+});
 
 async function loadAntrean() {
   listAntrean.innerHTML = `<p class="muted">Memuat antrean...</p>`;
   try {
-    const snap = await getDocs(query(collection(db, "antrean_pertanyaan"), orderBy("dibuatAt", "desc"), limit(50)));
-    badgeAntrean.textContent = String(snap.size);
+    const snap = await getDocs(query(collection(db, "antrean_pertanyaan"), orderBy("dibuatAt", "desc"), limit(100)));
 
     const nextMap = new Map();
+    const pendingDocs = [];
     snap.docs.forEach((d) => {
       const data = d.data();
       if (data.noHpWa) nextMap.set(d.id, data.noHpWa);
+      if (data.status !== "terjawab") pendingDocs.push(d);
     });
     adminPhoneByAntreanId = nextMap;
+    badgeAntrean.textContent = String(pendingDocs.length);
 
-    if (snap.empty) return (listAntrean.innerHTML = `<p class="muted">Tidak ada pertanyaan baru.</p>`);
+    if (!pendingDocs.length) return (listAntrean.innerHTML = `<p class="muted">Tidak ada pertanyaan baru.</p>`);
 
-    const docsMap = new Map(snap.docs.map((d) => [d.id, d.data()]));
-    listAntrean.innerHTML = snap.docs.map((d) => {
+    const docsMap = new Map(pendingDocs.map((d) => [d.id, d.data()]));
+    listAntrean.innerHTML = pendingDocs.map((d) => {
       const item = d.data();
       return `
         <article class="item" data-id="${d.id}">
@@ -635,9 +667,19 @@ async function loadAntrean() {
             penjawabInisial, dibuatAt: item.dibuatAt || serverTimestamp(), dijawabAt: serverTimestamp()
           });
         }
-        await deleteDoc(doc(db, "antrean_pertanyaan", id));
+
+        // Pertahankan dokumen di antrean_pertanyaan agar noHpWa tetap tersimpan untuk admin
+        await updateDoc(doc(db, "antrean_pertanyaan", id), {
+          status: "terjawab",
+          jawaban,
+          penjawabInisial,
+          dijawabAt: serverTimestamp()
+        });
+
         sessionStorage.removeItem("feed_pal_semua");
+        await syncAdminPhones();
         await loadAntrean();
+        await loadArsipTerjawabAdmin();
         await loadFeedKonsultasi(true);
       });
 
@@ -647,12 +689,67 @@ async function loadAntrean() {
         for (const p of pubSnap.docs) await deleteDoc(doc(db, "pertanyaan_publik", p.id));
         await deleteDoc(doc(db, "antrean_pertanyaan", id));
         sessionStorage.removeItem("feed_pal_semua");
+        await syncAdminPhones();
         await loadAntrean();
+        await loadArsipTerjawabAdmin();
         await loadFeedKonsultasi(true);
       });
     });
   } catch {
     listAntrean.innerHTML = `<p class="muted">Gagal memuat antrean.</p>`;
+  }
+}
+
+// Arsip Terjawab Admin (menampilkan noHpWa khusus admin)
+const listArsipAdmin = document.getElementById("listArsipAdmin");
+const badgeTerjawabAdmin = document.getElementById("badgeTerjawabAdmin");
+document.getElementById("btnMuatArsipAdmin").addEventListener("click", async () => {
+  await syncAdminPhones();
+  await loadArsipTerjawabAdmin();
+});
+
+async function loadArsipTerjawabAdmin() {
+  if (!currentUser || !listArsipAdmin) return;
+  listArsipAdmin.innerHTML = `<p class="muted">Memuat arsip terjawab...</p>`;
+  try {
+    const snap = await getDocs(query(collection(db, "pertanyaan_publik"), where("status", "==", "terjawab"), orderBy("dibuatAt", "desc"), limit(100)));
+    badgeTerjawabAdmin.textContent = String(snap.size);
+
+    if (snap.empty) {
+      listArsipAdmin.innerHTML = `<p class="muted">Belum ada pertanyaan terjawab.</p>`;
+      return;
+    }
+
+    listArsipAdmin.innerHTML = snap.docs.map((d) => {
+      const item = d.data();
+      const phone = adminPhoneByAntreanId.get(item.antreanId || "") || "-";
+      const waktu = [
+        formatWaktu(item.dibuatAt) && `Diajukan ${formatWaktu(item.dibuatAt)}`,
+        formatWaktu(item.dijawabAt) && `Dijawab ${formatWaktu(item.dijawabAt)}`
+      ].filter(Boolean).join(" • ");
+
+      return `
+        <article class="item">
+          <div class="item-meta">
+            <div class="chips">
+              ${badgeStatus(true)}
+              <span class="chip">${esc(LABEL_KATEGORI[item.kategoriUtama] || item.kategoriUtama)}</span>
+              <span class="chip">${esc(item.subKategori || "")}</span>
+              <span><strong>${esc(item.namaTampil || "Warga")}</strong></span>
+              <span class="admin-phone-chip">HP: ${esc(phone)}</span>
+            </div>
+            <span>${esc(waktu)}</span>
+          </div>
+          <h3 class="item-q">${esc(item.pertanyaan)}</h3>
+          <div class="item-a">
+            <div class="item-a-label">${esc(item.penjawabInisial || "Tim Datun")}</div>
+            <p>${esc(item.jawaban || "")}</p>
+          </div>
+        </article>
+      `;
+    }).join("");
+  } catch {
+    listArsipAdmin.innerHTML = `<p class="muted">Gagal memuat arsip terjawab.</p>`;
   }
 }
 
@@ -768,3 +865,4 @@ formChatGemini.addEventListener("submit", async (e) => {
 
 loadFeedKonsultasi(false);
 loadKoran(false);
+```[cite: 12]
