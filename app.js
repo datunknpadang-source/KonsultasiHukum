@@ -65,6 +65,14 @@ function getWibParts(date = new Date()) {
   return { year: Number(map.year), month: Number(map.month), day: Number(map.day) };
 }
 
+function toMillis(ts) {
+  if (!ts) return 0;
+  if (typeof ts.toDate === "function") return ts.toDate().getTime();
+  if (typeof ts.seconds === "number") return ts.seconds * 1000;
+  const d = new Date(ts);
+  return Number.isNaN(d.getTime()) ? 0 : d.getTime();
+}
+
 function renderHolidayPopover() {
   const now = new Date();
   const { year, month, day } = getWibParts(now);
@@ -128,28 +136,32 @@ const holidayPopover = document.getElementById("holidayPopover");
 let hideTimer = null;
 
 function showHolidayPop() {
+  if (!holidayPopover || !clockWidget) return;
   clearTimeout(hideTimer);
   renderHolidayPopover();
   holidayPopover.classList.remove("hidden");
   clockWidget.setAttribute("aria-expanded", "true");
 }
 function scheduleHideHolidayPop() {
+  if (!holidayPopover || !clockWidget) return;
   hideTimer = setTimeout(() => {
     holidayPopover.classList.add("hidden");
     clockWidget.setAttribute("aria-expanded", "false");
   }, 180);
 }
-clockHost.addEventListener("pointerenter", showHolidayPop);
-clockHost.addEventListener("pointerleave", scheduleHideHolidayPop);
-clockWidget.addEventListener("focus", showHolidayPop);
-clockWidget.addEventListener("blur", scheduleHideHolidayPop);
-clockWidget.addEventListener("click", () => {
-  if (holidayPopover.classList.contains("hidden")) showHolidayPop();
-  else {
-    holidayPopover.classList.add("hidden");
-    clockWidget.setAttribute("aria-expanded", "false");
-  }
-});
+if (clockHost && clockWidget && holidayPopover) {
+  clockHost.addEventListener("pointerenter", showHolidayPop);
+  clockHost.addEventListener("pointerleave", scheduleHideHolidayPop);
+  clockWidget.addEventListener("focus", showHolidayPop);
+  clockWidget.addEventListener("blur", scheduleHideHolidayPop);
+  clockWidget.addEventListener("click", () => {
+    if (holidayPopover.classList.contains("hidden")) showHolidayPop();
+    else {
+      holidayPopover.classList.add("hidden");
+      clockWidget.setAttribute("aria-expanded", "false");
+    }
+  });
+}
 
 updateRealtimeClock();
 renderHolidayPopover();
@@ -199,6 +211,7 @@ function formatWaktu(ts) {
   }).format(d) + " WIB";
 }
 function showToast(el, msg, isError = false) {
+  if (!el) return;
   el.textContent = msg;
   el.classList.toggle("toast-error", isError);
   el.classList.remove("hidden");
@@ -252,25 +265,25 @@ const modalLogin = document.getElementById("modalLogin");
 const modalChatGemini = document.getElementById("modalChatGemini");
 
 function openConsultModal() {
-  document.getElementById("statusFormTanya").classList.add("hidden");
-  modalKonsultasi.classList.remove("hidden");
-  document.getElementById("namaAsli").focus();
+  document.getElementById("statusFormTanya")?.classList.add("hidden");
+  modalKonsultasi?.classList.remove("hidden");
+  document.getElementById("namaAsli")?.focus();
 }
-function closeConsultModal() { modalKonsultasi.classList.add("hidden"); }
-function closeLoginModal() { modalLogin.classList.add("hidden"); }
-function closeChatModal() { modalChatGemini.classList.add("hidden"); }
+function closeConsultModal() { modalKonsultasi?.classList.add("hidden"); }
+function closeLoginModal() { modalLogin?.classList.add("hidden"); }
+function closeChatModal() { modalChatGemini?.classList.add("hidden"); }
 
-document.getElementById("btnOpenConsultHero").addEventListener("click", openConsultModal);
-document.getElementById("btnCloseConsult").addEventListener("click", closeConsultModal);
-document.getElementById("btnCancelConsult").addEventListener("click", closeConsultModal);
+document.getElementById("btnOpenConsultHero")?.addEventListener("click", openConsultModal);
+document.getElementById("btnCloseConsult")?.addEventListener("click", closeConsultModal);
+document.getElementById("btnCancelConsult")?.addEventListener("click", closeConsultModal);
 
-modalKonsultasi.addEventListener("click", (e) => {
+modalKonsultasi?.addEventListener("click", (e) => {
   if (e.target === modalKonsultasi) closeConsultModal();
 });
-modalLogin.addEventListener("click", (e) => {
+modalLogin?.addEventListener("click", (e) => {
   if (e.target === modalLogin) closeLoginModal();
 });
-modalChatGemini.addEventListener("click", (e) => {
+modalChatGemini?.addEventListener("click", (e) => {
   if (e.target === modalChatGemini) closeChatModal();
 });
 document.addEventListener("keydown", (e) => {
@@ -278,7 +291,7 @@ document.addEventListener("keydown", (e) => {
     closeConsultModal();
     closeLoginModal();
     closeChatModal();
-    holidayPopover.classList.add("hidden");
+    holidayPopover?.classList.add("hidden");
   }
 });
 
@@ -286,10 +299,11 @@ document.addEventListener("keydown", (e) => {
 const kategoriEl = document.getElementById("kategoriUtama");
 const subKategoriEl = document.getElementById("subKategori");
 function syncSubkategori() {
+  if (!kategoriEl || !subKategoriEl) return;
   const list = SUBKATEGORI[kategoriEl.value] || [];
   subKategoriEl.innerHTML = list.map((s) => `<option value="${esc(s)}">${esc(s)}</option>`).join("");
 }
-kategoriEl.addEventListener("change", syncSubkategori);
+kategoriEl?.addEventListener("change", syncSubkategori);
 syncSubkategori();
 
 async function notifyEmailWebhook(payload) {
@@ -305,23 +319,26 @@ async function notifyEmailWebhook(payload) {
 
 function updateStats(items) {
   const terjawab = items.filter((i) => i.status === "terjawab" && Boolean(i.jawaban)).length;
-  document.getElementById("statTotal").textContent = String(items.length);
-  document.getElementById("statTerjawab").textContent = String(terjawab);
-  document.getElementById("statMenunggu").textContent = String(items.length - terjawab);
+  const totalEl = document.getElementById("statTotal");
+  const terjawabEl = document.getElementById("statTerjawab");
+  const menungguEl = document.getElementById("statMenunggu");
+  if (totalEl) totalEl.textContent = String(items.length);
+  if (terjawabEl) terjawabEl.textContent = String(terjawab);
+  if (menungguEl) menungguEl.textContent = String(items.length - terjawab);
 }
 
 // Kirim Pertanyaan
 const formPertanyaan = document.getElementById("formPertanyaan");
 const statusFormTanya = document.getElementById("statusFormTanya");
-formPertanyaan.addEventListener("submit", async (e) => {
+formPertanyaan?.addEventListener("submit", async (e) => {
   e.preventDefault();
-  if (document.getElementById("websiteTrap").value.trim() !== "") return;
+  if (document.getElementById("websiteTrap")?.value.trim() !== "") return;
 
-  const namaAsli = document.getElementById("namaAsli").value.trim();
-  const noHpWa = document.getElementById("noHpWa").value.replace(/[^0-9]/g, "");
-  const kategoriUtama = kategoriEl.value;
-  const subKategori = subKategoriEl.value;
-  const pertanyaan = document.getElementById("pertanyaan").value.trim();
+  const namaAsli = document.getElementById("namaAsli")?.value.trim() || "";
+  const noHpWa = (document.getElementById("noHpWa")?.value || "").replace(/[^0-9]/g, "");
+  const kategoriUtama = kategoriEl?.value || "perdata";
+  const subKategori = subKategoriEl?.value || "";
+  const pertanyaan = document.getElementById("pertanyaan")?.value.trim() || "";
 
   if (namaAsli.length < 2 || pertanyaan.length < 10) {
     showToast(statusFormTanya, "Lengkapi nama dan pertanyaan (minimal 10 karakter).", true);
@@ -329,7 +346,7 @@ formPertanyaan.addEventListener("submit", async (e) => {
   }
 
   const btn = document.getElementById("btnKirimTanya");
-  btn.disabled = true;
+  if (btn) btn.disabled = true;
   try {
     const antreanRef = await addDoc(collection(db, "antrean_pertanyaan"), {
       namaAsli, noHpWa, kategoriUtama, subKategori, pertanyaan,
@@ -357,7 +374,7 @@ formPertanyaan.addEventListener("submit", async (e) => {
   } catch (err) {
     showToast(statusFormTanya, `Gagal mengirim (${err.code || "cek rules"}).`, true);
   } finally {
-    btn.disabled = false;
+    if (btn) btn.disabled = false;
   }
 });
 
@@ -385,7 +402,8 @@ const listFeed = document.getElementById("listFeedKonsultasi");
 const filterKategoriArsip = document.getElementById("filterKategoriArsip");
 
 async function loadFeedKonsultasi(force = false) {
-  const kat = filterKategoriArsip.value;
+  if (!listFeed) return;
+  const kat = filterKategoriArsip?.value || "semua";
   const cacheKey = `feed_pal_${kat}`;
   if (!force && !currentUser) {
     const cached = getCache(cacheKey);
@@ -407,6 +425,7 @@ async function loadFeedKonsultasi(force = false) {
 }
 
 function renderFeed(items) {
+  if (!listFeed) return;
   if (!items.length) return (listFeed.innerHTML = `<p class="muted">Belum ada konsultasi.</p>`);
   listFeed.innerHTML = items.map((item) => {
     const isAnswered = item.status === "terjawab" && Boolean(item.jawaban);
@@ -465,14 +484,15 @@ function renderFeed(items) {
   });
 }
 
-filterKategoriArsip.addEventListener("change", () => loadFeedKonsultasi(false));
-document.getElementById("btnRefreshArsip").addEventListener("click", () => loadFeedKonsultasi(true));
+filterKategoriArsip?.addEventListener("change", () => loadFeedKonsultasi(false));
+document.getElementById("btnRefreshArsip")?.addEventListener("click", () => loadFeedKonsultasi(true));
 
 // Agenda & Berita
 const listKoran = document.getElementById("listKoran");
 const highlightBerita = document.getElementById("highlightBerita");
 
 async function loadKoran(force = false) {
+  if (!listKoran || !highlightBerita) return;
   const cacheKey = "koran_pal_8";
   if (!force) {
     const cached = getCache(cacheKey);
@@ -491,6 +511,7 @@ async function loadKoran(force = false) {
 }
 
 function renderKoran(items) {
+  if (!listKoran || !highlightBerita) return;
   if (!items.length) {
     highlightBerita.classList.add("hidden");
     listKoran.innerHTML = `<p class="muted">Belum ada agenda terbit.</p>`;
@@ -531,7 +552,7 @@ function renderKoran(items) {
     `;
   }).join("");
 }
-document.getElementById("btnRefreshKoran").addEventListener("click", () => loadKoran(true));
+document.getElementById("btnRefreshKoran")?.addEventListener("click", () => loadKoran(true));
 
 // Auth Tombol Dinamis (Admin <-> Log out)
 const panelAdmin = document.getElementById("panelAdmin");
@@ -543,18 +564,22 @@ const authIconWrap = document.getElementById("authIconWrap");
 const ICON_LOGIN = `<svg class="ico" viewBox="0 0 24 24"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>`;
 const ICON_LOGOUT = `<svg class="ico" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>`;
 
-btnAuthAction.addEventListener("click", () => {
+btnAuthAction?.addEventListener("click", () => {
   if (currentUser) signOut(auth);
-  else modalLogin.classList.remove("hidden");
+  else modalLogin?.classList.remove("hidden");
 });
-document.getElementById("btnCloseModal").addEventListener("click", closeLoginModal);
+document.getElementById("btnCloseModal")?.addEventListener("click", closeLoginModal);
 
-document.getElementById("formLoginAdmin").addEventListener("submit", async (e) => {
+document.getElementById("formLoginAdmin")?.addEventListener("submit", async (e) => {
   e.preventDefault();
   const errEl = document.getElementById("loginError");
-  errEl.classList.add("hidden");
+  errEl?.classList.add("hidden");
   try {
-    await signInWithEmailAndPassword(auth, document.getElementById("loginEmail").value.trim(), document.getElementById("loginPassword").value);
+    await signInWithEmailAndPassword(
+      auth,
+      document.getElementById("loginEmail")?.value.trim() || "",
+      document.getElementById("loginPassword")?.value || ""
+    );
     closeLoginModal();
   } catch {
     showToast(errEl, "Email atau kata sandi tidak sesuai.", true);
@@ -564,22 +589,27 @@ document.getElementById("formLoginAdmin").addEventListener("submit", async (e) =
 onAuthStateChanged(auth, async (user) => {
   currentUser = user;
   if (user) {
-    authBtnLabel.textContent = "Log out";
-    authIconWrap.innerHTML = ICON_LOGOUT;
-    btnAuthAction.classList.add("is-logout");
-    panelAdmin.classList.remove("hidden");
-    sideAdminLink.classList.remove("hidden");
-    document.getElementById("adminInfoText").textContent = user.email;
-    await syncAdminPhones();
-    await loadAntrean();
-    await loadArsipTerjawabAdmin();
+    if (authBtnLabel) authBtnLabel.textContent = "Log out";
+    if (authIconWrap) authIconWrap.innerHTML = ICON_LOGOUT;
+    btnAuthAction?.classList.add("is-logout");
+    panelAdmin?.classList.remove("hidden");
+    sideAdminLink?.classList.remove("hidden");
+    const adminInfo = document.getElementById("adminInfoText");
+    if (adminInfo) adminInfo.textContent = user.email || "";
+    try {
+      await syncAdminPhones();
+      await loadAntrean();
+      await loadArsipTerjawabAdmin();
+    } catch {
+      // Tetap lanjut memuat feed publik
+    }
   } else {
     adminPhoneByAntreanId = new Map();
-    authBtnLabel.textContent = "Admin";
-    authIconWrap.innerHTML = ICON_LOGIN;
-    btnAuthAction.classList.remove("is-logout");
-    panelAdmin.classList.add("hidden");
-    sideAdminLink.classList.add("hidden");
+    if (authBtnLabel) authBtnLabel.textContent = "Admin";
+    if (authIconWrap) authIconWrap.innerHTML = ICON_LOGIN;
+    btnAuthAction?.classList.remove("is-logout");
+    panelAdmin?.classList.add("hidden");
+    sideAdminLink?.classList.add("hidden");
   }
   await loadFeedKonsultasi(true);
 });
@@ -589,19 +619,20 @@ document.querySelectorAll(".tab").forEach((btn) => {
     document.querySelectorAll(".tab").forEach((b) => b.classList.remove("active"));
     document.querySelectorAll(".tab-panel").forEach((p) => p.classList.add("hidden"));
     btn.classList.add("active");
-    document.getElementById(btn.dataset.tab).classList.remove("hidden");
+    document.getElementById(btn.dataset.tab)?.classList.remove("hidden");
   });
 });
 
 // Antrean Admin + sinkronisasi nomor HP (tidak dihapus saat Terbitkan)
 const listAntrean = document.getElementById("listAntrean");
 const badgeAntrean = document.getElementById("badgeAntrean");
-document.getElementById("btnMuatAntrean").addEventListener("click", async () => {
+document.getElementById("btnMuatAntrean")?.addEventListener("click", async () => {
   await syncAdminPhones();
   await loadAntrean();
 });
 
 async function loadAntrean() {
+  if (!listAntrean) return;
   listAntrean.innerHTML = `<p class="muted">Memuat antrean...</p>`;
   try {
     const snap = await getDocs(query(collection(db, "antrean_pertanyaan"), orderBy("dibuatAt", "desc"), limit(100)));
@@ -614,7 +645,7 @@ async function loadAntrean() {
       if (data.status !== "terjawab") pendingDocs.push(d);
     });
     adminPhoneByAntreanId = nextMap;
-    badgeAntrean.textContent = String(pendingDocs.length);
+    if (badgeAntrean) badgeAntrean.textContent = String(pendingDocs.length);
 
     if (!pendingDocs.length) return (listAntrean.innerHTML = `<p class="muted">Tidak ada pertanyaan baru.</p>`);
 
@@ -700,10 +731,10 @@ async function loadAntrean() {
   }
 }
 
-// Arsip Terjawab Admin (menampilkan noHpWa khusus admin)
+// Arsip Terjawab Admin (tanpa orderBy komposit agar tidak gagal jika index belum ada)
 const listArsipAdmin = document.getElementById("listArsipAdmin");
 const badgeTerjawabAdmin = document.getElementById("badgeTerjawabAdmin");
-document.getElementById("btnMuatArsipAdmin").addEventListener("click", async () => {
+document.getElementById("btnMuatArsipAdmin")?.addEventListener("click", async () => {
   await syncAdminPhones();
   await loadArsipTerjawabAdmin();
 });
@@ -712,16 +743,20 @@ async function loadArsipTerjawabAdmin() {
   if (!currentUser || !listArsipAdmin) return;
   listArsipAdmin.innerHTML = `<p class="muted">Memuat arsip terjawab...</p>`;
   try {
-    const snap = await getDocs(query(collection(db, "pertanyaan_publik"), where("status", "==", "terjawab"), orderBy("dibuatAt", "desc"), limit(100)));
-    badgeTerjawabAdmin.textContent = String(snap.size);
+    const snap = await getDocs(query(collection(db, "pertanyaan_publik"), where("status", "==", "terjawab"), limit(150)));
+    const docs = snap.docs
+      .map((d) => ({ id: d.id, ...d.data() }))
+      .sort((a, b) => toMillis(b.dijawabAt || b.dibuatAt) - toMillis(a.dijawabAt || a.dibuatAt))
+      .slice(0, 100);
 
-    if (snap.empty) {
+    if (badgeTerjawabAdmin) badgeTerjawabAdmin.textContent = String(docs.length);
+
+    if (!docs.length) {
       listArsipAdmin.innerHTML = `<p class="muted">Belum ada pertanyaan terjawab.</p>`;
       return;
     }
 
-    listArsipAdmin.innerHTML = snap.docs.map((d) => {
-      const item = d.data();
+    listArsipAdmin.innerHTML = docs.map((item) => {
       const phone = adminPhoneByAntreanId.get(item.antreanId || "") || "-";
       const waktu = [
         formatWaktu(item.dibuatAt) && `Diajukan ${formatWaktu(item.dibuatAt)}`,
@@ -756,27 +791,28 @@ async function loadArsipTerjawabAdmin() {
 // Publikasi Agenda & Berita
 const formKoranAdmin = document.getElementById("formKoranAdmin");
 const statusFormKoran = document.getElementById("statusFormKoran");
-formKoranAdmin.addEventListener("submit", async (e) => {
+formKoranAdmin?.addEventListener("submit", async (e) => {
   e.preventDefault();
-  const fotoUrl = safeUrl(document.getElementById("koranFotoUrl").value);
-  const linkSumber = safeUrl(document.getElementById("koranLinkSumber").value);
+  const fotoUrl = safeUrl(document.getElementById("koranFotoUrl")?.value || "");
+  const linkSumber = safeUrl(document.getElementById("koranLinkSumber")?.value || "");
   try {
     await addDoc(collection(db, "koran_datun"), {
-      sumberTipe: document.getElementById("koranSumberTipe").value,
-      judul: document.getElementById("koranJudul").value.trim(),
-      jenisGiat: document.getElementById("koranJenis").value,
-      tanggalGiat: document.getElementById("koranTanggal").value,
-      lokasi: document.getElementById("koranLokasi").value.trim(),
+      sumberTipe: document.getElementById("koranSumberTipe")?.value || "agenda",
+      judul: document.getElementById("koranJudul")?.value.trim() || "",
+      jenisGiat: document.getElementById("koranJenis")?.value || "pelayanan_hukum",
+      tanggalGiat: document.getElementById("koranTanggal")?.value || "",
+      lokasi: document.getElementById("koranLokasi")?.value.trim() || "Kota Padang",
       linkSumber,
-      ringkasan: document.getElementById("koranRingkasan").value.trim(),
-      deskripsi: document.getElementById("koranDeskripsi").value.trim(),
+      ringkasan: document.getElementById("koranRingkasan")?.value.trim() || "",
+      deskripsi: document.getElementById("koranDeskripsi")?.value.trim() || "",
       fotoUrls: fotoUrl ? [fotoUrl] : [],
-      dipublikasikan: document.getElementById("koranPublikasikan").checked,
+      dipublikasikan: Boolean(document.getElementById("koranPublikasikan")?.checked),
       dibuatAt: serverTimestamp(),
       diperbaruiAt: serverTimestamp()
     });
     formKoranAdmin.reset();
-    document.getElementById("koranLokasi").value = "Kota Padang";
+    const lokEl = document.getElementById("koranLokasi");
+    if (lokEl) lokEl.value = "Kota Padang";
     sessionStorage.removeItem("koran_pal_8");
     showToast(statusFormKoran, "Update agenda/berita tersimpan.");
     loadKoran(true);
@@ -806,6 +842,7 @@ function isLegalTopic(text = "") {
 }
 
 function appendWaMessage(text, sender = "bot") {
+  if (!waChatMessages) return;
   const nowTime = new Intl.DateTimeFormat("id-ID", {
     hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta"
   }).format(new Date()).replace(/\./g, ":");
@@ -816,15 +853,15 @@ function appendWaMessage(text, sender = "bot") {
   waChatMessages.scrollTop = waChatMessages.scrollHeight;
 }
 
-document.getElementById("btnFloatingConsult").addEventListener("click", () => {
-  modalChatGemini.classList.toggle("hidden");
-  if (!modalChatGemini.classList.contains("hidden")) inputChatGemini.focus();
+document.getElementById("btnFloatingConsult")?.addEventListener("click", () => {
+  modalChatGemini?.classList.toggle("hidden");
+  if (!modalChatGemini?.classList.contains("hidden")) inputChatGemini?.focus();
 });
-document.getElementById("btnCloseChatGemini").addEventListener("click", closeChatModal);
+document.getElementById("btnCloseChatGemini")?.addEventListener("click", closeChatModal);
 
-formChatGemini.addEventListener("submit", async (e) => {
+formChatGemini?.addEventListener("submit", async (e) => {
   e.preventDefault();
-  const prompt = inputChatGemini.value.trim();
+  const prompt = inputChatGemini?.value.trim() || "";
   if (!prompt) return;
   inputChatGemini.value = "";
   appendWaMessage(prompt, "user");
@@ -865,4 +902,3 @@ formChatGemini.addEventListener("submit", async (e) => {
 
 loadFeedKonsultasi(false);
 loadKoran(false);
-```[cite: 12]
