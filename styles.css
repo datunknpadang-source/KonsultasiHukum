@@ -84,8 +84,8 @@ img, svg, iframe { max-width: 100%; }
   position: absolute;
   left: -8px;
   top: 50%;
-  width: 68px;
-  height: 68px;
+  width: 58px;
+  height: 58px;
   transform: translateY(-50%);
   border-radius: 50%;
   background: conic-gradient(
@@ -96,8 +96,8 @@ img, svg, iframe { max-width: 100%; }
     var(--blush),
     var(--cobalt)
   );
-  filter: blur(12px);
-  opacity: 0.62;
+  filter: blur(7px);
+  opacity: 0.3;
   z-index: -1;
   pointer-events: none;
   animation: brandGlowSpin 9s linear infinite;
@@ -583,7 +583,7 @@ button:hover, .btn-primary:hover, .btn-ghost:hover, .btn-danger:hover { transfor
 @media (max-width: 640px) {
   .topbar-inner { flex-wrap: nowrap; gap: 10px; min-height: 62px; }
   .brand { gap: 10px; flex: 1 1 auto; }
-  .brand::before { left: -6px; width: 56px; height: 56px; filter: blur(9px); }
+  .brand::before { left: -2px; width: 48px; height: 48px; filter: blur(5px); }
   .brand-logo, .brand-fallback { width: 44px; height: 44px; max-width: 44px; max-height: 44px; }
   .brand-name { font-size: 0.86rem; line-height: 1.22; }
   .brand-sub { display: none; }
