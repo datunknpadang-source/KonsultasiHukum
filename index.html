@@ -461,6 +461,24 @@
     </div>
   </div>
 
+  <!-- Modal Konfirmasi & Peringatan Kustom -->
+  <div id="modalDialog" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="dialogTitle">
+    <div class="modal-card dialog-card">
+      <div class="modal-head">
+        <div>
+          <span id="dialogPill" class="pill-mini">Konfirmasi</span>
+          <h3 id="dialogTitle">Konfirmasi Tindakan</h3>
+        </div>
+        <button id="btnCloseDialog" class="close-btn" type="button" aria-label="Tutup">&times;</button>
+      </div>
+      <p id="dialogMessage" class="dialog-message"></p>
+      <div class="dialog-actions">
+        <button id="btnDialogCancel" class="btn-ghost" type="button">Batal</button>
+        <button id="btnDialogOk" class="btn-primary" type="button">Oke</button>
+      </div>
+    </div>
+  </div>
+
   <script type="module" src="./app.js"></script>
 </body>
 </html>
