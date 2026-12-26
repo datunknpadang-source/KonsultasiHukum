@@ -194,7 +194,62 @@ img, svg, iframe { max-width: 100%; }
 .banner-desc { color: var(--muted); font-size: 0.94rem; margin-top: 8px; max-width: 54ch; }
 .banner-actions { display: flex; gap: 12px; margin-top: 18px; flex-wrap: wrap; align-items: stretch; }
 
-.btn-hero-match { min-height: 62px; padding: 10px 22px; border-radius: 14px; font-size: 0.96rem; }
+.btn-hero-match {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: 62px;
+  padding: 10px 22px;
+  border-radius: 14px;
+  font-size: 0.96rem;
+  border: none;
+  background: transparent;
+  box-shadow: 0 10px 24px rgba(33, 87, 214, 0.22);
+  --hero-radius: 14px;
+  --hero-border-w: 2px;
+}
+.btn-hero-match::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 240%;
+  aspect-ratio: 1 / 1;
+  transform: translate(-50%, -50%) rotate(0deg);
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg 235deg,
+    rgba(191, 219, 254, 0.25) 265deg,
+    rgba(255, 255, 255, 0.92) 305deg,
+    rgba(255, 225, 86, 0.72) 335deg,
+    transparent 360deg
+  );
+  z-index: -2;
+  pointer-events: none;
+  animation: heroOrbitBorder 5.2s linear infinite;
+  will-change: transform;
+}
+.btn-hero-match::after {
+  content: "";
+  position: absolute;
+  inset: var(--hero-border-w);
+  border-radius: calc(var(--hero-radius) - var(--hero-border-w));
+  background: linear-gradient(135deg, var(--cobalt) 0%, var(--cobalt-deep) 100%);
+  z-index: -1;
+  pointer-events: none;
+}
+.btn-hero-match:hover {
+  box-shadow: 0 14px 28px rgba(33, 87, 214, 0.3);
+}
+.btn-hero-match:hover::before {
+  animation-duration: 3.1s;
+}
+@keyframes heroOrbitBorder {
+  to { transform: translate(-50%, -50%) rotate(360deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .btn-hero-match::before { animation: none; opacity: 0.45; }
+}
 
 .clock-host { position: relative; display: inline-flex; }
 .wave-hand {
@@ -542,7 +597,13 @@ button:hover, .btn-primary:hover, .btn-ghost:hover, .btn-danger:hover { transfor
   .portal-banner { padding: 18px; border-radius: 18px; }
   .banner-grid { gap: 14px; }
   .banner-actions { gap: 10px; margin-top: 14px; }
-  .btn-hero-match { width: 100%; min-height: 48px; padding: 10px 16px; font-size: 0.9rem; }
+  .btn-hero-match {
+    width: 100%;
+    min-height: 48px;
+    padding: 10px 16px;
+    font-size: 0.9rem;
+    --hero-radius: 14px;
+  }
   .clock-host { width: 100%; }
   .clock-widget { width: 100%; min-height: 54px; padding: 6px 12px 6px 8px; }
   .wave-hand { top: -8px; right: 8px; font-size: 1.05rem; }
